@@ -1,0 +1,16 @@
+adapter: mock             # mock | hubspot  (also VOICEOPS_CRM env)
+# canonical field -> CRM property name (HubSpot contact properties)
+field_map:
+  name: firstname
+  phone: phone
+  email: email
+  source: hs_analytics_source
+  project_type: project_type
+  location: site_location
+  budget_range: budget_range
+  timeline: timeline
+  consent: call_consent
+  ai_call_status: ai_call_status
+  attempts: ai_call_attempts
+  last_call_at: ai_last_call_at
+  summary: ai_call_summary

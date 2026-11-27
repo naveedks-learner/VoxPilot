@@ -1,0 +1,9 @@
+language: en-IN
+transport: browser        # simulated | browser | twilio
+stt_provider: deepgram
+stt_model: nova-3
+tts_provider: deepgram
+tts_voice: aura-2-thalia-en
+max_call_seconds: 360
+ring_timeout_s: 60
+agent_name: Asha

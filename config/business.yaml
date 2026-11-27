@@ -1,0 +1,46 @@
+# Fictional sample company — replace with the real business's information.
+company:
+  name: BuildRight Constructions
+  city: Bengaluru
+  tagline: Turnkey homes and commercial buildings since 2009
+  phone_for_humans: "+91 80 0000 0000"
+services:
+  - Independent house construction (turnkey)
+  - Villas and duplexes
+  - Commercial buildings and warehouses
+  - Renovation and extensions
+site_visit_hours: Monday to Saturday, 10 AM to 6 PM
+qualification_questions:
+  - What kind of project are you planning (house, villa, commercial, renovation)?
+  - Where is the site located, and do you already own the plot?
+  - What is the approximate plot size or built-up area?
+  - What budget range are you considering?
+  - When would you like to start construction?
+faqs:
+  - topic: pricing
+    keywords: [price, cost, rate, sqft, square, budget, package]
+    answer: >-
+      Our turnkey construction packages start at about 1,950 rupees per square foot for the
+      basic package, 2,300 for standard and 2,800 for premium. The final quote depends on the
+      design, soil condition and materials, and is given after a free site visit.
+  - topic: timeline
+    keywords: [time, long, months, duration, complete, finish]
+    answer: >-
+      A typical ground-plus-two independent house takes 9 to 12 months from approval to handover.
+  - topic: approvals
+    keywords: [approval, plan, sanction, permit, bbmp, bda, legal]
+    answer: >-
+      We help with plan sanction and approvals through our liaison team; the fees are charged at actuals.
+  - topic: payment
+    keywords: [payment, emi, loan, installment, advance]
+    answer: >-
+      Payments are stage-wise, linked to construction milestones. We work with leading banks for home loans.
+  - topic: warranty
+    keywords: [warranty, guarantee, quality, defect]
+    answer: >-
+      We give a 10-year structural warranty and a 1-year warranty on finishes.
+  - topic: site visit
+    keywords: [visit, meet, office, come, see, show]
+    answer: >-
+      Our engineer can visit your site for free, Monday to Saturday, 10 AM to 6 PM, to understand the
+      requirement and give an estimate.

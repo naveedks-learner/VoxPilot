@@ -1,0 +1,6 @@
+rules:
+  NO_ANSWER: {delays_minutes: [240, 1440, 4320]}
+  BUSY: {delays_minutes: [240, 1440, 4320]}
+  CALLBACK_REQUESTED: {delays_minutes: [1440, 1440], use_requested_time: true}
+  INTERESTED: {delays_minutes: [2880, 2880]}
+  SITE_VISIT_REQUESTED: {delays_minutes: [1440], before_slot_minutes: 1440}

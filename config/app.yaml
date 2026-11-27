@@ -1,0 +1,12 @@
+# poc: only numbers in `allowlist` can ever be dialled (browser softphone ignores numbers).
+mode: poc
+allowlist: []            # e.g. ["+919845012345"] — your own phone for Twilio tests. Also via VOICEOPS_ALLOWLIST env.
+timezone: Asia/Kolkata
+call_window: ["09:00", "21:00"]
+require_call_approval: true   # human approves each call before it is placed
+monthly_budget_cents: 1000    # hard stop for LLM spend ($10)
+max_attempts_total: 6
+min_gap_minutes: 120
+sensitive_statuses: [DO_NOT_CALL, NOT_INTERESTED]  # need human review before CRM write
+intake_interval_minutes: 5
+followup_interval_minutes: 15
