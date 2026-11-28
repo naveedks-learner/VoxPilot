@@ -32,6 +32,8 @@ class LLMClient:
 
     async def chat(self, agent: str, messages: list[dict], tools: list[dict] | None = None,
                    json_mode: bool = False) -> LLMResult:
+        if not self.api_key:
+            raise LLMError("OPENROUTER_API_KEY is not set")
         model = self.settings.model_for(agent)
         body: dict[str, Any] = {"model": model, "messages": messages,
                                 "temperature": self.settings.temperature,

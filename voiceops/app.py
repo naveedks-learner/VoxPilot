@@ -110,8 +110,14 @@ def create_app(cfg: AppConfig | None = None, database_url: str | None = None, ll
         return RedirectResponse("/mock-crm", status_code=303)
 
     # ---- Paperclip HTTP adapter
+    @app.api_route("/agents/{name}/wake", methods=["GET", "HEAD"])
+    async def wake_probe(name: str):
+        if name not in AGENTS:
+            raise HTTPException(404, f"unknown agent {name}")
+        return {"ok": True, "agent": name}
+
     @app.post("/agents/{name}/wake", status_code=202)
-    async def wake(name: str, request: Request, background: BackgroundTasks):
+    async def wake(name: str, request: Request):
         if name not in AGENTS:
             raise HTTPException(404, f"unknown agent {name}")
         body = await request.json()
@@ -121,17 +127,10 @@ def create_app(cfg: AppConfig | None = None, database_url: str | None = None, ll
             rt.orch.bind_run(name, body.get("runId"))
 
         async def work():
-            try:
-                await _work()
-            finally:
-                if hasattr(rt.orch, "unbind_run"):
-                    rt.orch.unbind_run(name)
-
-        async def _work():
             task = None
             if task_id:
-                task = await rt.orch.claim_for(name, task_id) if hasattr(rt.orch, "claim_for") \
-                    else await rt.orch.get_task(task_id)
+                claim = getattr(rt.orch, "claim_for", None)
+                task = await (claim(name, task_id) if claim else rt.orch.get_task(task_id))
                 if task is None:
                     return
                 if name not in ROUTINE_AGENTS and "lead_ref" not in task.payload:
@@ -140,7 +139,13 @@ def create_app(cfg: AppConfig | None = None, database_url: str | None = None, ll
                 return
             await rt.run_agent(name, task)
 
-        background.add_task(work)
+        # Do the work inside the request: Paperclip keeps the heartbeat run (and the
+        # issue ownership tied to it) open only until this request returns.
+        try:
+            await work()
+        finally:
+            if hasattr(rt.orch, "unbind_run"):
+                rt.orch.unbind_run(name)
         return JSONResponse({"accepted": True, "agent": name, "taskId": task_id}, status_code=202)
 
     return app
@@ -162,5 +167,9 @@ def _load_dotenv(path: str = ".env") -> None:
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             k, v = line.split("=", 1)
-            v = v.split(" #")[0].strip()
+            v = v.strip()
+            if len(v) >= 2 and v[0] == v[-1] and v[0] in "'\"":
+                v = v[1:-1]
+            else:
+                v = v.split(" #")[0].strip()
             os.environ.setdefault(k.strip(), v)

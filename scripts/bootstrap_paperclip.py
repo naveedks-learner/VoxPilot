@@ -64,7 +64,7 @@ def main() -> None:
                 "role": "ceo" if name == "manager" else "general",
                 "adapterType": "http",
                 "adapterConfig": {"url": f"{args.voiceops_url.rstrip('/')}/agents/{name}/wake",
-                                  "timeoutMs": 30000}}
+                                  "timeoutMs": 180000}}
         if boss:
             body["reportsTo"] = agents[boss]["id"]
         a = call("POST", f"/companies/{cid}/agents", body)
@@ -91,9 +91,9 @@ def main() -> None:
         f"PAPERCLIP_API_URL={args.paperclip}\n"
         f"PAPERCLIP_COMPANY_ID={cid}\n"
         f"PAPERCLIP_PROJECT_ID={project['id']}\n"
-        f"PAPERCLIP_AGENTS_JSON={json.dumps(agents)}\n", encoding="utf-8")
+        f"PAPERCLIP_AGENTS_JSON='{json.dumps(agents)}'\n", encoding="utf-8")
     print(f"\nWrote {args.out}. Merge it into .env and restart voiceops.\n"
-          f"Paperclip must be allowed to call a local URL — start it with:\n"
+          f"Paperclip must be allowed to call a local URL - start it with:\n"
           f"  PAPERCLIP_HTTP_ADAPTER_PRIVATE_ENDPOINT_ALLOWLIST={args.voiceops_url}")
 
 

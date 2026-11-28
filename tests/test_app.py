@@ -63,3 +63,9 @@ def test_wake_routine_agent_without_task_runs_it():
     r = c.post("/agents/intake/wake", json={"runId": "r", "agentId": "a", "context": {}})
     assert r.status_code == 202
     assert len(app.state.rt.orch.tasks) == 1
+
+
+def test_wake_url_answers_probe():
+    c, _, _ = client()
+    assert c.head("/agents/intake/wake").status_code == 200
+    assert c.get("/agents/intake/wake").status_code == 200

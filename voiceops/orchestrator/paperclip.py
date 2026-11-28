@@ -5,15 +5,15 @@ Mapping:
   task payload   -> issue document "payload" (markdown with a JSON block)
   handoff        -> PATCH issue {assigneeAgentId, status: todo, comment}; Paperclip then wakes
                     the new assignee through its HTTP adapter (POST /agents/{name}/wake)
-  human review   -> status in_review, unassigned; a human approves/rejects either on the
-                    voiceops dashboard or in Paperclip by assigning the issue back to the agent
-                    with a comment containing "approve" or "reject"
+  human review   -> a human-only request_confirmation card + status in_review; the human
+                    clicks Approve/Reject in Paperclip (or on the voiceops dashboard)
   costs          -> POST cost-events (shows in Paperclip budgets)
 """
 from __future__ import annotations
 
 import json
 import re
+import uuid
 from datetime import datetime, timezone
 from typing import Any
 
@@ -23,8 +23,6 @@ from .base import HUMAN, Comment, Task
 
 PAYLOAD_KEY = "payload"
 _JSON_BLOCK = re.compile(r"```json\s*(\{.*\})\s*```", re.S)
-_REJECT = re.compile(r"\b(reject(ed)?|deny|denied|no|don'?t|stop)\b")
-_APPROVE = re.compile(r"\b(approve(d)?|yes|ok(ay)?|go( ahead)?|lgtm)\b")
 
 
 class PaperclipError(Exception):
@@ -52,9 +50,13 @@ class PaperclipOrchestrator:
         """Called when a wake finishes; later callbacks (e.g. call ended) must not reuse it."""
         self.run_ids.pop(agent, None)
 
-    def _headers(self, agent: str) -> dict[str, str]:
+    def _headers(self, agent: str | None) -> dict[str, str]:
+        if agent is None:
+            return {}  # board operator (no auth in local_trusted mode)
         a = self.agents.get(agent) or self.agents.get("manager") or {}
         h = {"Authorization": f"Bearer {a.get('key', '')}"}
+        # Paperclip ties issue ownership to the live heartbeat run: send its id while the
+        # wake request is in flight; callbacks after the run (call ended) send none.
         if run := self.run_ids.get(agent):
             h["X-Paperclip-Run-Id"] = run
         return h
@@ -72,27 +74,34 @@ class PaperclipOrchestrator:
             return None
         return self.agents[name]["id"]
 
-    async def _read_payload(self, agent: str, issue_id: str) -> dict:
+    async def _read_doc(self, agent: str, issue_id: str) -> tuple[dict, str | None]:
         r = await self.client.get(f"{self.base}/issues/{issue_id}/documents/{PAYLOAD_KEY}",
                                   headers=self._headers(agent))
         if r.status_code == 404:
-            return {}
+            return {}, None
         if r.status_code != 200:
             raise PaperclipError(f"read payload {issue_id}: {r.status_code}")
-        m = _JSON_BLOCK.search(r.json().get("body", ""))
-        return json.loads(m.group(1)) if m else {}
+        data = r.json()
+        m = _JSON_BLOCK.search(data.get("body", ""))
+        return (json.loads(m.group(1)) if m else {}), data.get("latestRevisionId")
 
-    async def _write_payload(self, agent: str, issue_id: str, payload: dict) -> None:
+    async def _read_payload(self, agent: str, issue_id: str) -> dict:
+        return (await self._read_doc(agent, issue_id))[0]
+
+    async def _write_payload(self, agent: str, issue_id: str, payload: dict,
+                             base_revision: str | None = None) -> None:
         body = ("Machine-readable state shared by the agents. Do not edit by hand.\n\n"
                 f"```json\n{json.dumps(payload, indent=2, default=str)}\n```")
-        await self._req(agent, "PUT", f"/issues/{issue_id}/documents/{PAYLOAD_KEY}",
-                        {"title": "Agent payload", "format": "markdown", "body": body})
+        req: dict[str, Any] = {"title": "Agent payload", "format": "markdown", "body": body}
+        if base_revision:
+            req["baseRevisionId"] = base_revision
+        await self._req(agent, "PUT", f"/issues/{issue_id}/documents/{PAYLOAD_KEY}", req)
 
     async def _merge(self, agent: str, issue_id: str, data: dict | None, **extra) -> dict:
-        payload = await self._read_payload(agent, issue_id)
+        payload, rev = await self._read_doc(agent, issue_id)
         payload.update(data or {})
         payload.update(extra)
-        await self._write_payload(agent, issue_id, payload)
+        await self._write_payload(agent, issue_id, payload, rev)
         return payload
 
     def _to_task(self, issue: dict, payload: dict, comments: list[dict] | None = None) -> Task:
@@ -131,25 +140,31 @@ class PaperclipOrchestrator:
         issue = r.json() if r.content else await self._req(agent, "GET", f"/issues/{task_id}")
         payload = await self._read_payload(agent, task_id)
         if payload.get("review_requested_by") == agent and "review_decision" not in payload:
-            decision = await self._decision_from_comments(agent, task_id)
+            decision = await self._decision_from_interaction(agent, task_id,
+                                                             payload.get("review_interaction_id"))
             if decision:
                 payload = await self._merge(agent, task_id, {"review_decision": decision})
         return self._to_task(issue, payload)
 
-    async def _decision_from_comments(self, agent: str, task_id: str) -> str | None:
-        """Human assigned the issue back in the Paperclip UI: read their latest comment."""
-        comments = await self._req(agent, "GET", f"/issues/{task_id}/comments") or []
-        if isinstance(comments, dict):
-            comments = comments.get("items") or comments.get("comments") or []
-        for c in reversed(comments):
-            if c.get("authorAgentId"):
+    async def _interactions(self, agent: str | None, task_id: str) -> list[dict]:
+        items = await self._req(agent, "GET", f"/issues/{task_id}/interactions") or []
+        if isinstance(items, dict):
+            items = items.get("items") or items.get("interactions") or []
+        return items
+
+    async def _decision_from_interaction(self, agent: str, task_id: str,
+                                         interaction_id: str | None) -> str | None:
+        """The human resolved our request_confirmation card in Paperclip's UI."""
+        for it in reversed(await self._interactions(agent, task_id)):
+            if interaction_id and it.get("id") != interaction_id:
                 continue
-            text = (c.get("body") or "").lower()
-            if _REJECT.search(text):
-                return "rejected"
-            if _APPROVE.search(text):
+            status = it.get("status")
+            if status == "accepted":
                 return "approved"
-        return "approved"  # reassigning back to the agent without a comment = approval
+            if status in ("rejected", "cancelled", "expired"):
+                return "rejected"
+            return None
+        return None
 
     async def handoff(self, task_id, from_agent, to_agent, message, data=None) -> None:
         await self._merge(from_agent, task_id, data)
@@ -158,16 +173,22 @@ class PaperclipOrchestrator:
         await self._req(from_agent, "PATCH", f"/issues/{task_id}", body)
 
     async def request_review(self, task_id, from_agent, message, data=None) -> None:
-        payload = await self._read_payload(from_agent, task_id)
+        payload, rev = await self._read_doc(from_agent, task_id)
         payload.update(data or {})
         payload["review_requested_by"] = from_agent
         payload.pop("review_decision", None)
-        await self._write_payload(from_agent, task_id, payload)
+        # A request_confirmation card is Paperclip's native human review path: the human
+        # clicks Approve/Reject in the issue thread; approval wakes this agent again.
+        card = await self._req(from_agent, "POST", f"/issues/{task_id}/interactions", {
+            "kind": "request_confirmation", "resolverPolicy": "human_only",
+            "continuationPolicy": "wake_assignee", "idempotencyKey": str(uuid.uuid4()),
+            "title": "Human approval needed", "summary": message[:500],
+            "payload": {"version": 1, "prompt": message, "acceptLabel": "Approve",
+                        "rejectLabel": "Reject", "rejectRequiresReason": False}})
+        payload["review_interaction_id"] = (card or {}).get("id")
+        await self._write_payload(from_agent, task_id, payload, rev)
         await self._req(from_agent, "PATCH", f"/issues/{task_id}", {
-            "status": "in_review", "assigneeAgentId": None,
-            "comment": f"🙋 Human approval needed: {message}\n\nApprove on the voiceops dashboard, or "
-                       f"assign this issue back to **{from_agent}** with a comment "
-                       f"'approve' or 'reject'."})
+            "status": "in_review", "comment": f"🙋 Human approval needed: {message}"})
 
     async def complete(self, task_id, agent, message, data=None) -> None:
         if data:
@@ -176,7 +197,9 @@ class PaperclipOrchestrator:
 
     async def block(self, task_id, agent, reason) -> None:
         await self._req(agent, "PATCH", f"/issues/{task_id}",
-                        {"status": "blocked", "comment": f"Blocked: {reason}"})
+                        {"status": "blocked", "comment": f"Blocked: {reason}",
+                         "unblockDescriptor": {"owner": {"agentId": self.agents[agent]["id"]},
+                                               "action": f"Review: {reason}"[:2000]}})
 
     async def pending_reviews(self) -> list[Task]:
         issues = await self._req("manager", "GET",
@@ -198,13 +221,21 @@ class PaperclipOrchestrator:
         await self._decide(task_id, "rejected", note)
 
     async def _decide(self, task_id: str, decision: str, note: str) -> None:
-        payload = await self._read_payload("manager", task_id)
-        requester = payload.get("review_requested_by")
-        if not requester:
+        """Dashboard buttons resolve the Paperclip card as the board (local_trusted mode).
+        Accept wakes the agent via the card's continuation; reject needs an explicit wake."""
+        payload, rev = await self._read_doc("manager", task_id)
+        requester, card = payload.get("review_requested_by"), payload.get("review_interaction_id")
+        if not requester or not card:
             raise ValueError(f"task {task_id} is not awaiting review")
-        await self.handoff(task_id, "manager", requester,
-                           f"Human {decision} on the voiceops dashboard. {note}".strip(),
-                           {"review_decision": decision, "review_note": note})
+        action = "accept" if decision == "approved" else "reject"
+        await self._req(None, "POST", f"/issues/{task_id}/interactions/{card}/{action}",
+                        {"reason": note} if note else {})
+        if decision == "rejected":
+            await self._write_payload("manager", task_id,
+                                      {**payload, "review_decision": "rejected",
+                                       "review_note": note}, rev)
+            await self._req(None, "POST", f"/agents/{self.agents[requester]['id']}/wakeup",
+                            {"issueId": task_id, "reason": "review_rejected"})
 
     async def report_cost(self, agent, model, input_tokens, output_tokens, cost_cents) -> None:
         if agent not in self.agents:

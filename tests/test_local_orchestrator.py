@@ -95,3 +95,11 @@ async def test_llm_client_parses_openrouter_response():
     assert r.tool_calls == [{"id": "a", "name": "end_call", "arguments": {"reason": "done"}}]
     assert r.input_tokens == 10 and r.output_tokens == 5
     assert abs(r.cost_cents - 0.02) < 1e-9
+
+
+async def test_llm_client_without_key_raises_clear_error():
+    import pytest
+    from voiceops.llm import LLMError
+    client = LLMClient(load_config().llm, api_key="")
+    with pytest.raises(LLMError, match="OPENROUTER_API_KEY"):
+        await client.chat("caller", [{"role": "user", "content": "x"}])
