@@ -41,6 +41,10 @@ class Runtime:
 
     async def start(self) -> None:
         if isinstance(self.orch, LocalOrchestrator):
+            from .agents.recovery import recover_local
+            n = await recover_local(self.ctx)
+            if n:
+                log.info("re-queued %d leads left over from the previous run", n)
             self.background.append(asyncio.create_task(self.orch.serve()))
             self.background.append(asyncio.create_task(self._scheduler()))
 

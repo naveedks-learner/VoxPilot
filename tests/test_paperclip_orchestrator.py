@@ -101,3 +101,13 @@ async def test_report_cost_event():
     body = json.loads(route.calls[0].request.content)
     assert body["agentId"] == "id-analyst" and body["costCents"] == 0.0123
     assert body["billingType"] == "metered_api"
+
+
+@respx.mock
+async def test_unbind_run_drops_header():
+    patch = respx.patch(f"{BASE}/issues/iss1").mock(return_value=httpx.Response(200, json={}))
+    o = orch()
+    o.bind_run("caller", "run-1")
+    o.unbind_run("caller")
+    await o.block("iss1", "caller", "x")
+    assert "X-Paperclip-Run-Id" not in patch.calls[0].request.headers

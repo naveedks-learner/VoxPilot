@@ -155,3 +155,37 @@ async def test_manager_digest(env):
     await run(env, "manager")
     digest = [t for t in env.orch.tasks.values() if t.title.startswith("Daily digest")]
     assert digest and "INTERESTED: 1" in digest[0].comments[-1].text
+
+
+async def test_budget_cap_schedules_retry_tomorrow(env):
+    env.cfg.app.monthly_budget_cents = 1
+    env.store.add_cost("analyst", 5.0, env.clock())
+    lead = env.crm.add_lead(name="Ravi", phone="9845012345")
+    await run(env)
+    fu = env.store.pending_followup_for(lead.ref)
+    assert fu is not None and fu.reason == "deferred:budget"
+    assert env.store.open_task_for(lead.ref) is None
+
+
+async def test_agent_crash_releases_lead(env):
+    lead = env.crm.add_lead(name="Ravi", phone="9845012345")
+
+    async def boom(*a, **k):
+        raise RuntimeError("launcher exploded")
+    env.launcher.start_call = boom
+    await run(env)
+    (task,) = env.orch.tasks.values()
+    assert task.status == "blocked"
+    assert env.store.open_task_for(lead.ref) is None
+    assert (await env.crm.get_lead(lead.id)).ai_call_status == CallStatus.NEEDS_HUMAN
+
+
+async def test_recover_after_restart_requeues_claimed_leads(env):
+    from voiceops.agents.recovery import recover_local
+    env.cfg.app.require_call_approval = True
+    lead = env.crm.add_lead(name="Ravi", phone="9845012345")
+    await run(env)  # now waiting for approval, claimed, status CALL_QUEUED
+    assert env.store.open_task_for(lead.ref)
+    n = await recover_local(env)  # simulate restart: in-memory tasks gone
+    assert n == 1 and env.store.open_task_for(lead.ref) is None
+    assert (await env.crm.get_lead(lead.id)).ai_call_status == CallStatus.NEW

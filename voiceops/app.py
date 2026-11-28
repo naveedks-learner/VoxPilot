@@ -121,6 +121,13 @@ def create_app(cfg: AppConfig | None = None, database_url: str | None = None, ll
             rt.orch.bind_run(name, body.get("runId"))
 
         async def work():
+            try:
+                await _work()
+            finally:
+                if hasattr(rt.orch, "unbind_run"):
+                    rt.orch.unbind_run(name)
+
+        async def _work():
             task = None
             if task_id:
                 task = await rt.orch.claim_for(name, task_id) if hasattr(rt.orch, "claim_for") \

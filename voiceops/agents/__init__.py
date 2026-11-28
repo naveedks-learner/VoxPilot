@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import logging
 
+from ..models import CallStatus
 from ..orchestrator.base import Task
 from . import analyst, caller, compliance, crm_writer, followup, intake, manager
+from .claims import release
 from .context import AgentContext
 
 log = logging.getLogger(__name__)
@@ -41,7 +43,15 @@ async def dispatch(agent: str, task: Task | None, ctx: AgentContext) -> None:
         await handler(task, ctx)
     except Exception as e:  # an agent failure must not kill the loop; park the task
         log.exception("agent %s failed", agent)
-        if task is not None:
-            await ctx.orch.block(task.id, agent, f"agent error: {type(e).__name__}: {e}")
-        else:
+        if task is None:
             raise
+        p = task.payload
+        if p.get("lead_ref"):  # never leave a lead claimed by a dead task
+            release(ctx.store, p["lead_ref"], p.get("phone"))
+            try:
+                await ctx.crm.update_lead(p["lead_id"], {"ai_call_status": CallStatus.NEEDS_HUMAN})
+                await ctx.crm.add_note(p["lead_id"], f"AI calling error in {agent}: "
+                                                     f"{type(e).__name__}. Please follow up manually.")
+            except Exception:
+                log.exception("could not flag lead after %s failure", agent)
+        await ctx.orch.block(task.id, agent, f"agent error: {type(e).__name__}: {e}")

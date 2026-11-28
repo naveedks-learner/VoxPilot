@@ -102,5 +102,5 @@ Deepgram is covered by the $200 credit. gpt-4o-mini costs about $0.001–0.003 p
 ## Tests
 
 ```bash
-uv run pytest            # 104 offline tests, no keys or network needed
+uv run pytest            # 108 offline tests, no keys or network needed
 ```

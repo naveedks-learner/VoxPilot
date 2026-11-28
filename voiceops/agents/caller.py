@@ -2,6 +2,8 @@
 voice runtime. When the call ends the task is handed to the Post-call Analyst."""
 from __future__ import annotations
 
+from datetime import timedelta
+
 from ..launchers.base import NotAllowed
 from ..models import CallRecord, CallStatus
 from ..orchestrator.base import Task
@@ -17,6 +19,8 @@ async def run(task: Task, ctx: AgentContext) -> None:
     if spent >= ctx.cfg.app.monthly_budget_cents:
         release(ctx.store, p["lead_ref"], p["phone"])
         await ctx.crm.update_lead(p["lead_id"], {"ai_call_status": CallStatus.CALL_QUEUED})
+        ctx.store.add_followup(p["lead_ref"], ctx.clock() + timedelta(days=1), "deferred:budget",
+                               p["attempt"])
         await ctx.orch.block(task.id, NAME, f"monthly budget cap reached ({spent:.2f} of "
                                             f"{ctx.cfg.app.monthly_budget_cents} cents)")
         return

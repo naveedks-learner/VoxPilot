@@ -48,6 +48,10 @@ class PaperclipOrchestrator:
         if run_id:
             self.run_ids[agent] = run_id
 
+    def unbind_run(self, agent: str) -> None:
+        """Called when a wake finishes; later callbacks (e.g. call ended) must not reuse it."""
+        self.run_ids.pop(agent, None)
+
     def _headers(self, agent: str) -> dict[str, str]:
         a = self.agents.get(agent) or self.agents.get("manager") or {}
         h = {"Authorization": f"Bearer {a.get('key', '')}"}
