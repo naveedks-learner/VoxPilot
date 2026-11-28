@@ -20,7 +20,7 @@ class FakeLLM:
 
     async def chat(self, agent: str, messages: list[dict], tools: list[dict] | None = None,
                    json_mode: bool = False) -> LLMResult:
-        self.calls.append({"agent": agent, "messages": messages, "tools": tools,
+        self.calls.append({"agent": agent, "messages": list(messages), "tools": tools,
                            "json_mode": json_mode})
         if not self.queue:
             return LLMResult(content="Thank you, goodbye.")

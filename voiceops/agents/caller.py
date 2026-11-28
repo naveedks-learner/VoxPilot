@@ -26,6 +26,9 @@ async def run(task: Task, ctx: AgentContext) -> None:
 
     async def on_finished(rec: CallRecord) -> None:
         ctx.store.save_call(rec)
+        if rec.cost_cents:
+            ctx.store.add_cost(NAME, rec.cost_cents, ctx.clock())
+            await ctx.orch.report_cost(NAME, ctx.cfg.llm.model_for(NAME), 0, 0, rec.cost_cents)
         ctx.store.audit(NAME, f"call_{rec.status}", rec.lead_ref, {"call_id": rec.call_id})
         await ctx.orch.handoff(task.id, NAME, "analyst",
                                f"Call finished: {rec.status}, {rec.duration_s:.0f}s, "
