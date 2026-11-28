@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block body %}
+<div class="grid">
+  <div class="card stat"><span class="mute">Pending approvals</span><b>{{ reviews|length }}</b></div>
+  <div class="card stat"><span class="mute">Recent calls</span><b>{{ calls|length }}</b></div>
+  <div class="card stat"><span class="mute">Pending follow-ups</span><b>{{ followups|length }}</b></div>
+  <div class="card stat"><span class="mute">LLM spend this month</span><b>{{ '%.2f'|format(spent) }}¢</b><span class="mute">of {{ cfg.app.monthly_budget_cents }}¢ cap</span></div>
+</div>
+<div class="row">
+  <form method="post" action="/run/intake"><button class="primary">Run Lead Intake now</button></form>
+  <form method="post" action="/run/followup"><button>Run Follow-ups now</button></form>
+  <form method="post" action="/run/manager"><button>Post daily digest</button></form>
+</div>
+
+<h2>Waiting for a human ({{ reviews|length }})</h2>
+{% for t in reviews %}<div class="card"><div class="row"><b>{{ t.title }}</b><span class="pill in_review">{{ t.payload.review_requested_by }}</span></div>
+<p>{{ t.comments[-1].text if t.comments else '' }}</p>
+<form method="post" class="row"><input name="note" placeholder="note (optional)">
+<button class="primary" formaction="/reviews/{{ t.id }}/approve">Approve</button>
+<button class="danger" formaction="/reviews/{{ t.id }}/reject">Reject</button></form></div>
+{% else %}<p class="mute">Nothing to approve.</p>{% endfor %}
+
+<h2>Recent calls</h2>
+<table><tr><th>When</th><th>Lead</th><th>Attempt</th><th>Call</th><th>Outcome</th><th>Summary</th></tr>
+{% for rec, a in calls %}<tr><td>{{ rec.started_at.strftime('%d %b %H:%M') if rec.started_at else '' }}</td><td>{{ rec.lead_ref }}</td><td>{{ rec.attempt }}</td>
+<td><a href="/calls/{{ rec.call_id }}">{{ rec.status }} · {{ rec.duration_s|round|int }}s</a></td><td>{% if a %}<span class="pill">{{ a.outcome.value }}</span>{% endif %}</td><td>{{ a.summary if a else '' }}</td></tr>
+{% else %}<tr><td colspan="6" class="mute">No calls yet.</td></tr>{% endfor %}</table>
+
+{% if tasks %}<h2>Agent task board (local orchestrator)</h2>
+<table><tr><th>Task</th><th>Assignee</th><th>Status</th><th>Agent conversation</th></tr>
+{% for t in tasks %}<tr><td>{{ t.title }}</td><td>{{ t.assignee }}</td><td><span class="pill {{ t.status }}">{{ t.status }}</span></td>
+<td>{% for c in t.comments %}<div><b>{{ c.author }}</b>: {{ c.text }}</div>{% endfor %}</td></tr>{% endfor %}</table>{% endif %}
+
+<h2>Pending follow-ups</h2>
+<table><tr><th>Lead</th><th>Due</th><th>Reason</th><th>Attempt</th></tr>
+{% for f in followups %}<tr><td>{{ f.lead_ref }}</td><td>{{ f.due_at.strftime('%d %b %H:%M UTC') }}</td><td>{{ f.reason }}</td><td>{{ f.attempt }}</td></tr>
+{% else %}<tr><td colspan="4" class="mute">None.</td></tr>{% endfor %}</table>
+
+<h2>Agent team</h2>
+<table><tr><th>Agent</th><th>Role</th><th>Reports to</th></tr>
+{% for k, r in roster.items() %}<tr><td><b>{{ r[0] }}</b> <span class="mute">({{ k }})</span></td><td>{{ r[1] }}</td><td>{{ r[2] or 'Board (you)' }}</td></tr>{% endfor %}</table>
+{% endblock %}

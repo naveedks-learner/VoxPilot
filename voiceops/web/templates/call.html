@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Call {{ rec.call_id }}{% endblock %}{% block body %}
+<p><a href="/">← Dashboard</a></p>
+<div class="card"><b>{{ rec.lead_ref }}</b> · attempt {{ rec.attempt }} · {{ rec.transport }} · {{ rec.status }} · {{ rec.duration_s|round|int }}s</div>
+{% if analysis %}<div class="card"><span class="pill">{{ analysis.outcome.value }}</span> <span class="mute">{{ analysis.sentiment }}</span><p>{{ analysis.summary }}</p>
+{% if analysis.qualification %}<p class="mute">{% for k, v in analysis.qualification.items() %}{{ k }}: {{ v }}; {% endfor %}</p>{% endif %}</div>{% endif %}
+<h2>Transcript</h2><div class="card">
+{% for t in rec.transcript %}<div class="turn {{ t.role }}"><b>{{ 'Agent' if t.role == 'agent' else 'Lead' }}:</b> {{ t.text }}</div>
+{% else %}<p class="mute">No conversation.</p>{% endfor %}</div>
+{% if rec.tool_events %}<h2>Agent actions during the call</h2><div class="card">{% for e in rec.tool_events %}<div><b>{{ e.name }}</b> {{ e.args }}</div>{% endfor %}</div>{% endif %}
+{% endblock %}

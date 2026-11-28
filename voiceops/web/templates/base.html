@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}voiceops{% endblock %} · {{ cfg.business.company.name }}</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--mute:#667085;--line:#e4e7ec;--acc:#1f6feb;--ok:#137333;--warn:#b45309;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#111827;color:#fff;padding:10px 24px;display:flex;gap:24px;align-items:center}
+header a{color:#cbd5e1;text-decoration:none}header a:hover{color:#fff}header b{color:#fff;margin-right:12px}
+main{max-width:1200px;margin:0 auto;padding:20px 24px}
+h2{font-size:15px;margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f9fafb;color:var(--mute);font-weight:600;font-size:12px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:#eef2ff;color:#3730a3}
+.pill.done{background:#e6f4ea;color:var(--ok)}.pill.blocked,.pill.cancelled{background:#fdecea;color:var(--bad)}.pill.in_review{background:#fff4e5;color:var(--warn)}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button.danger{color:var(--bad)}
+input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mute{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat b{display:block;font-size:22px}pre{white-space:pre-wrap;margin:0;font:inherit}
+.turn{padding:6px 10px;border-radius:8px;margin:4px 0;max-width:75%}.turn.agent{background:#eef2ff}.turn.lead{background:#f1f5f9;margin-left:auto}
+</style></head><body>
+<header><b>{{ cfg.business.company.name }} · AI calling</b>
+<a href="/">Dashboard</a><a href="/mock-crm">Mock CRM</a>{% if cfg.voice.transport == 'browser' %}<a href="/softphone">Softphone</a>{% endif %}
+<span class="mute" style="margin-left:auto">mode: {{ cfg.app.mode }} · orchestrator: {{ rt.orchestrator_kind }} · transport: {{ cfg.voice.transport }}</span></header>
+<main>{% block body %}{% endblock %}</main></body></html>

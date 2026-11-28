@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Mock CRM{% endblock %}{% block body %}
+<h2>Mock CRM — leads added here are picked up by Lead Intake</h2>
+<div class="card"><form method="post" action="/mock-crm/add" class="row">
+<input name="name" placeholder="Name" required><input name="phone" placeholder="Phone" required>
+<input name="project_type" placeholder="Project type"><input name="location" placeholder="Location"><input name="budget_range" placeholder="Budget">
+<button class="primary">Add lead</button></form>
+<form method="post" action="/mock-crm/sample" style="margin-top:8px"><button>Dump 5 sample leads</button></form></div>
+<table><tr><th>Lead</th><th>Phone</th><th>Project</th><th>AI status</th><th>Attempts</th><th>Notes</th></tr>
+{% for lead, notes, data in leads %}<tr><td><b>{{ lead.name }}</b><div class="mute">{{ lead.ref }}</div></td><td>{{ lead.phone }}</td>
+<td>{{ lead.project_type or '' }}{% if lead.location %} · {{ lead.location }}{% endif %}{% if lead.budget_range %} · {{ lead.budget_range }}{% endif %}</td>
+<td>{% if lead.ai_call_status %}<span class="pill">{{ lead.ai_call_status.value }}</span>{% endif %}</td><td>{{ lead.attempts }}</td>
+<td>{% for n in notes %}<pre class="mute">{{ n }}</pre>{% endfor %}</td></tr>
+{% else %}<tr><td colspan="6" class="mute">No leads yet.</td></tr>{% endfor %}</table>
+{% endblock %}

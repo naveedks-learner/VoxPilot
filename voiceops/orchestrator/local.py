@@ -81,15 +81,30 @@ class LocalOrchestrator:
                            {"review_decision": decision, "review_note": note})
 
     # ---- execution
+    async def _step(self, agent: str, tid: str) -> bool:
+        t = self.tasks[tid]
+        if t.assignee != agent or t.status != "todo":
+            return False  # stale wake
+        t.status = "in_progress"
+        if self.dispatch:
+            await self.dispatch(agent, t)
+        return True
+
     async def run_until_idle(self, max_steps: int = 500) -> int:
         steps = 0
         while not self.queue.empty() and steps < max_steps:
             agent, tid = self.queue.get_nowait()
-            t = self.tasks[tid]
-            if t.assignee != agent or t.status not in ("todo",):
-                continue  # stale wake
-            t.status = "in_progress"
-            if self.dispatch:
-                await self.dispatch(agent, t)
-            steps += 1
+            steps += await self._step(agent, tid)
         return steps
+
+    async def serve(self) -> None:
+        """Process wakes forever (used by the running app)."""
+        while True:
+            agent, tid = await self.queue.get()
+            try:
+                await self._step(agent, tid)
+            except Exception:  # dispatch already parks failing tasks; keep serving
+                pass
+
+    def list_tasks(self, limit: int = 100) -> list[Task]:
+        return list(self.tasks.values())[-limit:][::-1]
