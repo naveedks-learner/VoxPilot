@@ -47,5 +47,18 @@ class Orchestrator(Protocol):
 
     async def block(self, task_id: str, agent: str, reason: str) -> None: ...
 
+    async def pending_reviews(self) -> list[Task]: ...
+
+    async def approve(self, task_id: str, note: str = "") -> None: ...
+
+    async def reject(self, task_id: str, note: str = "") -> None: ...
+
     async def report_cost(self, agent: str, model: str, input_tokens: int, output_tokens: int,
                           cost_cents: float) -> None: ...
+
+
+def review_decision(task: Task, agent: str) -> str | None:
+    """'approved' / 'rejected' if a human decided on a review *this agent* requested."""
+    if task.payload.get("review_requested_by") != agent:
+        return None
+    return task.payload.get("review_decision")

@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from ..models import CallStatus, Lead
 from ..store import Store, mock_leads
@@ -32,13 +32,14 @@ class MockCRM:
         lead_id = fields.pop("id", None) or uuid.uuid4().hex[:8]
         data = {k: _jsonable(v) for k, v in fields.items()}
         with self.store.engine.begin() as c:
-            c.execute(mock_leads.insert().values(id=lead_id, data=data, notes=[],
+            seq = (c.execute(select(func.max(mock_leads.c.seq))).scalar() or 0) + 1
+            c.execute(mock_leads.insert().values(id=lead_id, seq=seq, data=data, notes=[],
                                                  created_at=datetime.now(timezone.utc)))
         return self._lead(lead_id, data)
 
     def all_leads(self) -> list[tuple[Lead, list[str], dict]]:
         with self.store.engine.connect() as c:
-            rows = c.execute(select(mock_leads).order_by(mock_leads.c.created_at.desc())).all()
+            rows = c.execute(select(mock_leads).order_by(mock_leads.c.seq.desc())).all()
         return [(self._lead(r.id, r.data), r.notes, r.data) for r in rows]
 
     def notes(self, lead_id: str) -> list[str]:

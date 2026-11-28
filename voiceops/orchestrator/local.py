@@ -43,6 +43,7 @@ class LocalOrchestrator:
         t = self.tasks[task_id]
         t.payload.update(data or {})
         t.payload["review_requested_by"] = from_agent
+        t.payload.pop("review_decision", None)
         t.comments.append(Comment(from_agent, message, dict(data or {})))
         t.assignee, t.status = HUMAN, "in_review"
 
@@ -66,16 +67,18 @@ class LocalOrchestrator:
         return [t for t in self.tasks.values() if t.status == "in_review"]
 
     async def approve(self, task_id: str, note: str = "") -> None:
-        t = self.tasks[task_id]
-        requester = t.payload.get("review_requested_by")
-        await self.handoff(task_id, HUMAN, requester, f"Approved. {note}".strip(),
-                           {"approved": True, "review_note": note})
+        await self._decide(task_id, "approved", note)
 
     async def reject(self, task_id: str, note: str = "") -> None:
+        await self._decide(task_id, "rejected", note)
+
+    async def _decide(self, task_id: str, decision: str, note: str) -> None:
         t = self.tasks[task_id]
-        t.comments.append(Comment(HUMAN, f"Rejected. {note}".strip(), {"approved": False}))
-        t.payload["approved"] = False
-        t.status = "cancelled"
+        if t.status != "in_review":
+            raise ValueError(f"task {task_id} is not awaiting review")
+        requester = t.payload.get("review_requested_by")
+        await self.handoff(task_id, HUMAN, requester, f"{decision.capitalize()}. {note}".strip(),
+                           {"review_decision": decision, "review_note": note})
 
     # ---- execution
     async def run_until_idle(self, max_steps: int = 500) -> int:

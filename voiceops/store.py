@@ -72,6 +72,7 @@ audit_log = Table(
 mock_leads = Table(
     "mock_leads", meta,
     Column("id", String(64), primary_key=True),
+    Column("seq", Integer, index=True),
     Column("data", JSON, nullable=False),
     Column("notes", JSON, nullable=False),
     Column("created_at", DateTime(timezone=True)),

@@ -3,6 +3,7 @@ import respx
 
 from voiceops.config import load_config
 from voiceops.llm import LLMClient
+from voiceops.orchestrator.base import review_decision
 from voiceops.orchestrator.local import LocalOrchestrator
 
 
@@ -45,16 +46,28 @@ async def test_review_approve_returns_to_requester():
     await orch.approve(tid, "ok")
     await orch.run_until_idle()
     t = await orch.get_task(tid)
-    assert t.payload["approved"] is True and t.assignee == "compliance"
+    assert review_decision(t, "compliance") == "approved" and t.assignee == "compliance"
+    assert review_decision(t, "crm_writer") is None
     assert seen[-1][0] == "compliance"
 
 
-async def test_review_reject_cancels():
-    orch, _ = make()
+async def test_review_reject_returns_to_requester():
+    orch, seen = make()
     tid = await orch.create_task("Call lead", {}, "compliance", "intake")
     await orch.request_review(tid, "compliance", "Approve?", {})
     await orch.reject(tid, "no")
-    assert (await orch.get_task(tid)).status == "cancelled"
+    await orch.run_until_idle()
+    t = await orch.get_task(tid)
+    assert review_decision(t, "compliance") == "rejected" and seen[-1][0] == "compliance"
+
+
+async def test_new_review_clears_old_decision():
+    orch, _ = make()
+    tid = await orch.create_task("Call lead", {}, "compliance", "intake")
+    await orch.request_review(tid, "compliance", "Approve?", {})
+    await orch.approve(tid)
+    await orch.request_review(tid, "crm_writer", "Mark DNC?", {})
+    assert review_decision(await orch.get_task(tid), "crm_writer") is None
 
 
 async def test_human_assignment_is_not_dispatched():
