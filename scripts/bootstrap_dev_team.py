@@ -40,6 +40,9 @@ def claude_exe() -> str:
 def adapter_config(model: str, turns: int) -> dict:
     return {"cwd": REPO, "model": model, "maxTurnsPerRun": turns, "timeoutSec": 1800,
             "engine": "cli", "command": claude_exe(), "dangerouslySkipPermissions": False,
+            # claude.ai account connectors (Gmail, Drive, ...) follow the login, not the config
+            # dir; strict MCP drops them: ~70k -> ~33k tokens of context per run.
+            "extraArgs": ["--strict-mcp-config"],
             "env": {"CLAUDE_CONFIG_DIR": AGENT_CONFIG_DIR}}
 
 
