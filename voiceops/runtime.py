@@ -99,7 +99,8 @@ def build_runtime(cfg: AppConfig, database_url: str | None = None, llm=None,
         orch = PaperclipOrchestrator(
             base_url=os.environ.get("PAPERCLIP_API_URL", "http://localhost:3100/api"),
             company_id=os.environ["PAPERCLIP_COMPANY_ID"],
-            agent_keys=json.loads(os.environ.get("PAPERCLIP_API_KEYS_JSON") or "{}"),
+            agents=json.loads(os.environ.get("PAPERCLIP_AGENTS_JSON") or "{}"),
+            project_id=os.environ.get("PAPERCLIP_PROJECT_ID") or None,
         )
     else:
         async def _dispatch(agent, task):
