@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Softphone · AI calling test</title>
+<style>
+body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:#f6f7f9;color:#1d2330}
+header{background:#111827;color:#fff;padding:10px 24px}header a{color:#cbd5e1;margin-right:16px}
+main{max-width:640px;margin:24px auto;padding:0 16px}
+.call{background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.call .who{flex:1}.mute{color:#667085;font-size:13px}
+button{font:inherit;border-radius:999px;border:0;padding:8px 18px;cursor:pointer}
+.ans{background:#137333;color:#fff}.dec,.hang{background:#b42318;color:#fff}
+.ring{animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px #13733333}}
+#status{margin:12px 0}
+</style></head><body>
+<header><a href="/">Dashboard</a><a href="/mock-crm">Mock CRM</a><b>Softphone</b></header>
+<main>
+<p class="mute">When the Voice Caller agent "dials" a lead, the call rings here. Answer it and play the lead —
+talk to the AI agent through your microphone. Unanswered calls become NO_ANSWER after the ring timeout; Decline = BUSY.</p>
+<div id="status"></div><div id="calls"></div>
+<audio id="remote" autoplay></audio>
+</main>
+<script>
+let pc = null, activeId = null;
+const $ = (id) => document.getElementById(id);
+function esc(s){return String(s ?? '').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function poll(){
+  try{
+    const calls = await (await fetch('/softphone/calls')).json();
+    $('calls').innerHTML = calls.map(c => `
+      <div class="call ${c.state==='ringing'?'ring':''}"><div class="who"><b>📞 ${esc(c.lead)}</b>
+      <div class="mute">${esc(c.lead_ref)} · ${esc(c.project_type||'')} · attempt ${c.attempt} · ${c.state}</div></div>
+      ${c.state==='ringing' ? `<button class="ans" onclick="answer('${c.call_id}')">Answer</button>
+      <button class="dec" onclick="decline('${c.call_id}')">Decline</button>` :
+      (c.call_id===activeId ? `<button class="hang" onclick="hangup()">Hang up</button>` : '')}</div>`).join('')
+      || '<p class="mute">No incoming calls. Run Lead Intake on the dashboard (and approve the call) to make one ring.</p>';
+  }catch(e){}
+}
+async function decline(id){ await fetch(`/softphone/${id}/decline`,{method:'POST'}); poll(); }
+async function answer(id){
+  $('status').textContent = 'Connecting…';
+  const mic = await navigator.mediaDevices.getUserMedia({audio:true});
+  pc = new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  mic.getTracks().forEach(t => pc.addTrack(t, mic));
+  pc.addTransceiver('video',{direction:'recvonly'});
+  pc.ontrack = (e) => { if (e.track.kind==='audio') $('remote').srcObject = e.streams[0] || new MediaStream([e.track]); };
+  pc.onconnectionstatechange = () => { $('status').textContent = 'Call ' + pc.connectionState;
+    if (['failed','closed','disconnected'].includes(pc.connectionState)) activeId = null; };
+  await pc.setLocalDescription(await pc.createOffer());
+  await new Promise(r => { if (pc.iceGatheringState==='complete') return r();
+    pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState==='complete' && r());
+    setTimeout(r, 3000); });
+  const res = await fetch(`/softphone/${id}/offer`,{method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({sdp: pc.localDescription.sdp, type: pc.localDescription.type})});
+  if (!res.ok){ $('status').textContent = 'Failed: ' + await res.text(); return; }
+  await pc.setRemoteDescription(await res.json());
+  activeId = id; poll();
+}
+function hangup(){ if (pc){ pc.getSenders().forEach(s => s.track && s.track.stop()); pc.close(); pc = null; }
+  activeId = null; $('status').textContent = 'Call ended.'; poll(); }
+setInterval(poll, 2000); poll();
+</script></body></html>
