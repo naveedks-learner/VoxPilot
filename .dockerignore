@@ -1,0 +1,10 @@
+.git
+.venv
+.superpowers
+tools
+*.db
+.env
+.env.*
+!.env.example
+tests
+docs

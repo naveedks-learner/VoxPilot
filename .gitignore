@@ -8,3 +8,4 @@ node_modules/
 .paperclip/
 .superpowers/
 .env.paperclip
+tools/
