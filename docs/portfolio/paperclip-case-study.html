@@ -1,0 +1,303 @@
+<title>One-Person AI Company</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column of case-study sections; diagrams break out to full column width. */
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #16212a;
+  --muted: #5b6a75;
+  --line: #d9e0e5;
+  --accent: #0e6d8a;      /* agents / system */
+  --accent-soft: #e3f1f5;
+  --human: #b45f06;       /* the human board: approvals */
+  --human-soft: #fbeedd;
+  --ok: #1f7a4d;
+  --display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f161b; --surface: #16212a; --fg: #e4ebef; --muted: #93a3ae; --line: #2a3843;
+    --accent: #5cc0dc; --accent-soft: #15303a; --human: #f0a347; --human-soft: #3a2a14; --ok: #5fc792;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f161b; --surface: #16212a; --fg: #e4ebef; --muted: #93a3ae; --line: #2a3843;
+  --accent: #5cc0dc; --accent-soft: #15303a; --human: #f0a347; --human-soft: #3a2a14; --ok: #5fc792;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 48px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.45rem; font-weight: 600; margin-bottom: 12px; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; max-width: 66ch; }
+section { display: grid; gap: 16px; padding-top: 56px; }
+.eyebrow { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 60ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font: 0.85rem/1.4 var(--mono); color: var(--muted); padding-top: 8px; }
+.meta b { color: var(--fg); font-weight: 500; }
+header { display: grid; gap: 18px; }
+.concepts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.concepts div { background: var(--surface); padding: 16px 18px; display: grid; gap: 4px; min-width: 0; }
+.concepts dt { font: 600 0.95rem/1.3 var(--display); }
+.concepts dd { margin: 0; color: var(--muted); font-size: 0.92rem; }
+figure { margin: 8px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 12px; }
+figure .scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; min-width: 620px; height: auto; color: var(--fg); }
+figcaption { font-size: 0.88rem; color: var(--muted); max-width: 70ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 0.8rem/1.4 var(--mono); color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.legend .l-agent::before { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+.legend .l-code::before { background: var(--surface); border: 1.5px solid var(--muted); }
+.legend .l-human::before { background: var(--human-soft); border: 1.5px solid var(--human); }
+ol.thread { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-left: 2px solid var(--line); margin-left: 6px; }
+ol.thread li { position: relative; padding: 0 0 16px 22px; display: grid; gap: 2px; }
+ol.thread li::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
+ol.thread li.human::before { border-color: var(--human); background: var(--human-soft); }
+ol.thread li.done::before { border-color: var(--ok); background: var(--ok); }
+.who { font: 500 0.78rem/1.3 var(--mono); color: var(--muted); letter-spacing: 0.03em; }
+.said { font-size: 0.95rem; }
+.said code, td code, p code { font: 0.86em var(--mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+.table { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 0.75rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.lessons { margin: 0; padding-left: 20px; display: grid; gap: 10px; max-width: 70ch; }
+.lessons b { font-weight: 600; }
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.status div { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--surface); display: grid; gap: 6px; min-width: 0; }
+.pill { justify-self: start; font: 500 0.72rem/1 var(--mono); padding: 5px 8px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase; }
+.pill.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.pill.warn { color: var(--human); background: var(--human-soft); }
+.pill.info { color: var(--accent); background: var(--accent-soft); }
+.status p { font-size: 0.92rem; color: var(--muted); }
+footer { padding-top: 56px; font: 0.82rem/1.6 var(--mono); color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { a { transition: color .15s; } }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Case study · AI agent orchestration</span>
+  <h1>Running a one-person company with an AI org chart</h1>
+  <p class="lede">I used <b>Paperclip</b>, an open-source control plane that organises AI agents into a company with an org chart, a task board, budgets and human approvals. I tried it two ways: to run a product's work, and to run the team that builds it.</p>
+  <div class="meta">
+    <span>Tool <b>Paperclip 2026.1117 (open source)</b></span>
+    <span>Product <b>AI outbound calling for construction CRMs</b></span>
+    <span>When <b>Nov 2026</b></span>
+  </div>
+</header>
+
+<section>
+  <h2>How Paperclip organises work</h2>
+  <p>Paperclip treats each agent as an employee. It doesn't make agents smarter. It gives them structure: who does what, who reports to whom, what is waiting on whom, and how much each one may spend. For one person running a business, that structure is what keeps a team of agents from turning into a pile of chat windows.</p>
+  <dl class="concepts">
+    <div><dt>Company &amp; org chart</dt><dd>Every agent has a title, a manager and a role. You sit above the CEO as the board.</dd></div>
+    <div><dt>Issues</dt><dd>The unit of work. Agents hand work to each other by reassigning an issue and adding a comment, so every handoff is visible.</dd></div>
+    <div><dt>Heartbeats</dt><dd>Agents sleep until something wakes them: an assignment, a mention, a schedule or a click. An idle agent costs nothing.</dd></div>
+    <div><dt>Routines</dt><dd>Cron-style triggers that open an issue for an agent, such as "check the CRM every 5 minutes".</dd></div>
+    <div><dt>Governance</dt><dd>Approval cards in the issue thread. A human-only card pauses the work until the board clicks Approve or Reject.</dd></div>
+    <div><dt>Budgets</dt><dd>A monthly cap per agent. Paperclip pauses an agent that reaches it and shows spend per role.</dd></div>
+  </dl>
+</section>
+
+<section>
+  <span class="eyebrow">Company 1 · ran end to end</span>
+  <h2>The calling team: agents that run the product</h2>
+  <p>New construction leads land in a CRM. Each one gets an AI phone call that answers questions, qualifies the lead and writes the outcome back. I split that work into seven roles under one manager. Only two of them use a language model; the rest are plain Python, wired in through Paperclip's HTTP adapter.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 300" role="img" aria-label="Org chart: the board (a human) oversees a Sales Ops Manager, who manages six agents. Voice Caller and Post-call Analyst use an LLM; Lead Intake, Compliance Guard, CRM Writer and Follow-up are plain code. The board approves calls at Compliance and sensitive CRM changes at CRM Writer.">
+      <g fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5">
+        <line x1="380" y1="64" x2="380" y2="110"/>
+        <line x1="380" y1="154" x2="380" y2="177"/>
+        <line x1="70" y1="177" x2="690" y2="177"/>
+        <line x1="70" y1="177" x2="70" y2="200"/><line x1="194" y1="177" x2="194" y2="200"/>
+        <line x1="318" y1="177" x2="318" y2="200"/><line x1="442" y1="177" x2="442" y2="200"/>
+        <line x1="566" y1="177" x2="566" y2="200"/><line x1="690" y1="177" x2="690" y2="200"/>
+      </g>
+      <rect x="305" y="20" width="150" height="44" rx="6" fill="var(--human-soft)" stroke="var(--human)" stroke-width="1.5"/>
+      <text x="380" y="47" text-anchor="middle" font-family="var(--display)" font-size="13" font-weight="600" fill="currentColor">Board (me)</text>
+      <rect x="305" y="110" width="150" height="44" rx="6" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
+      <text x="380" y="130" text-anchor="middle" font-family="var(--display)" font-size="12.5" font-weight="600" fill="currentColor">Sales Ops Manager</text>
+      <text x="380" y="145" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.6">daily digest · code</text>
+      <g font-family="var(--display)" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor">
+        <rect x="15" y="200" width="110" height="50" rx="6" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
+        <text x="70" y="221">Lead Intake</text>
+        <rect x="139" y="200" width="110" height="50" rx="6" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
+        <text x="194" y="221">Compliance</text>
+        <rect x="263" y="200" width="110" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="318" y="221">Voice Caller</text>
+        <rect x="387" y="200" width="110" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="442" y="221">Analyst</text>
+        <rect x="511" y="200" width="110" height="50" rx="6" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
+        <text x="566" y="221">CRM Writer</text>
+        <rect x="635" y="200" width="110" height="50" rx="6" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
+        <text x="690" y="221">Follow-up</text>
+      </g>
+      <g font-family="var(--mono)" font-size="10.5" text-anchor="middle" fill="currentColor" fill-opacity="0.65">
+        <text x="70" y="239">every 5 min</text>
+        <text x="194" y="239">rules, no LLM</text>
+        <text x="318" y="239">live call · LLM</text>
+        <text x="442" y="239">1 LLM call</text>
+        <text x="566" y="239">writes CRM</text>
+        <text x="690" y="239">every 15 min</text>
+      </g>
+      <g font-family="var(--mono)" font-size="10.5" text-anchor="middle" fill="var(--human)">
+        <text x="194" y="272">▲ I approve calls</text>
+        <text x="566" y="272">▲ I approve DNC</text>
+      </g>
+    </svg>
+    </div>
+    <div class="legend"><span class="l-human">human</span><span class="l-agent">uses an LLM</span><span class="l-code">plain code</span></div>
+    <figcaption>An "agent" in Paperclip is a role, not necessarily an LLM. Keeping compliance as deterministic code was deliberate: whether a call is legal should never depend on a model.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>One lead, as it moved across the board</h2>
+  <p>This is the real comment thread from one test lead's issue, in the order Paperclip recorded it. Each line is a different agent waking up, doing its part and handing over.</p>
+  <ol class="thread">
+    <li><span class="who">Lead Intake · routine</span><span class="said">Found a new lead in the CRM, checked the phone number and opened the issue <code>Call lead: Meera Joshi</code>.</span></li>
+    <li class="human"><span class="who">Compliance Guard → Board</span><span class="said">"Human approval needed: Compliance checks passed. Approve AI call to Meera Joshi, attempt 1?"</span></li>
+    <li class="human"><span class="who">Board</span><span class="said">Clicked <b>Approve</b> on the card. Paperclip woke the requesting agent again.</span></li>
+    <li><span class="who">Compliance Guard → Voice Caller</span><span class="said">"Compliance passed (attempt 1). Please place the call."</span></li>
+    <li><span class="who">Voice Caller → Analyst</span><span class="said">"Call finished: no_answer, 0s, 0 turns." (Nobody answered the test softphone.)</span></li>
+    <li><span class="who">Analyst → CRM Writer</span><span class="said">"Outcome NO_ANSWER: Call attempt 1: no answer." No LLM is needed for a missed call.</span></li>
+    <li class="done"><span class="who">CRM Writer · done</span><span class="said">"CRM updated: NO_ANSWER. Next follow-up in 4 hours." The issue closed, and the Follow-up agent picks it up later.</span></li>
+  </ol>
+</section>
+
+<section>
+  <h2>How Paperclip and the agents talk</h2>
+  <p>Paperclip wakes an agent by calling it, and the agent reports back through Paperclip's API. The hard part was timing: Paperclip only accepts an agent's writes while its wake-up is still open, but a phone call can end minutes later.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 270" role="img" aria-label="Paperclip wakes an agent with an HTTP request carrying a run id. The agent claims the issue, comments and hands off while that request is open. If a call ends after the run closed, the agent asks Paperclip for a new wake instead of writing directly.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        <marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+      </defs>
+      <rect x="20" y="30" width="220" height="210" rx="8" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
+      <text x="130" y="58" text-anchor="middle" font-family="var(--display)" font-size="14" font-weight="600" fill="currentColor">Paperclip</text>
+      <g font-family="var(--mono)" font-size="11" fill="currentColor" fill-opacity="0.7">
+        <text x="44" y="96">issues + comments</text>
+        <text x="44" y="122">heartbeat runs</text>
+        <text x="44" y="148">approval cards</text>
+        <text x="44" y="174">routines (cron)</text>
+        <text x="44" y="200">budgets</text>
+      </g>
+      <rect x="520" y="30" width="220" height="210" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+      <text x="630" y="58" text-anchor="middle" font-family="var(--display)" font-size="14" font-weight="600" fill="currentColor">Agent service</text>
+      <g font-family="var(--mono)" font-size="11" fill="currentColor" fill-opacity="0.7">
+        <text x="544" y="96">7 agent endpoints</text>
+        <text x="544" y="122">voice runtime</text>
+        <text x="544" y="148">CRM adapter</text>
+        <text x="544" y="174">call records (DB)</text>
+      </g>
+      <line x1="244" y1="92" x2="514" y2="92" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+      <text x="380" y="84" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="currentColor">1 · wake: POST + run id</text>
+      <line x1="516" y1="148" x2="246" y2="148" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ahA)"/>
+      <text x="380" y="140" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--accent)">2 · claim, comment, hand off</text>
+      <text x="380" y="164" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.6">only while the run is open</text>
+      <line x1="516" y1="212" x2="246" y2="212" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+      <text x="380" y="204" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="currentColor">3 · call ended later: ask for a new wake</text>
+    </svg>
+    </div>
+    <figcaption>Writing inside the open run (2), plus asking for a fresh wake when work finishes afterwards (3), is what made the whole team run end to end.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <span class="eyebrow">Company 2 · designed, then moved</span>
+  <h2>The dev team: agents that build the product</h2>
+  <p>The second company is the more usual way to use Paperclip: a team of coding agents. Each role ran Claude Code on a Claude Pro subscription inside the project folder. Because each run reads code and thinks, this team costs real usage, so it was designed for rare, on-demand work.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 250" role="img" aria-label="Dev team org chart: the board (me) above a CTO, who leads an Architect for big changes only, a Developer as the default worker, a Tester before releases, and a Marketing Head on manual request only.">
+      <g fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5">
+        <line x1="380" y1="64" x2="380" y2="100"/>
+        <line x1="380" y1="144" x2="380" y2="167"/>
+        <line x1="101" y1="167" x2="659" y2="167"/>
+        <line x1="101" y1="167" x2="101" y2="188"/><line x1="287" y1="167" x2="287" y2="188"/>
+        <line x1="473" y1="167" x2="473" y2="188"/><line x1="659" y1="167" x2="659" y2="188"/>
+      </g>
+      <rect x="305" y="20" width="150" height="44" rx="6" fill="var(--human-soft)" stroke="var(--human)" stroke-width="1.5"/>
+      <text x="380" y="40" text-anchor="middle" font-family="var(--display)" font-size="13" font-weight="600" fill="currentColor">Board (me)</text>
+      <text x="380" y="55" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--human)">approves plans</text>
+      <rect x="305" y="100" width="150" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+      <text x="380" y="120" text-anchor="middle" font-family="var(--display)" font-size="12.5" font-weight="600" fill="currentColor">CTO</text>
+      <text x="380" y="135" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.65">plans, delegates · Sonnet</text>
+      <g font-family="var(--display)" font-size="12.5" font-weight="600" text-anchor="middle" fill="currentColor">
+        <rect x="21" y="188" width="160" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="101" y="208">Architect</text>
+        <rect x="207" y="188" width="160" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>
+        <text x="287" y="208">Developer</text>
+        <rect x="393" y="188" width="160" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="473" y="208">Tester</text>
+        <rect x="579" y="188" width="160" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="659" y="208">Marketing Head</text>
+      </g>
+      <g font-family="var(--mono)" font-size="10.5" text-anchor="middle" fill="currentColor" fill-opacity="0.65">
+        <text x="101" y="226">big changes only</text>
+        <text x="287" y="226">default worker</text>
+        <text x="473" y="226">before releases · Haiku</text>
+        <text x="659" y="226">manual only · Haiku</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>No role has a timer. Each wakes only when assigned work or invoked by hand, and the CTO stops after writing a plan until the board approves it.</figcaption>
+  </figure>
+  <div class="table">
+    <table>
+      <thead><tr><th>Cost lever</th><th>What I set</th></tr></thead>
+      <tbody>
+        <tr><td>No timers</td><td>Heartbeat schedules off. Agents wake on assignment or a manual Invoke, so idle roles cost nothing.</td></tr>
+        <tr><td>Approval gates</td><td>The CTO's plan waits for the board, so one bad idea can't cascade into many runs.</td></tr>
+        <tr><td>Fewer handoffs</td><td>The Developer is the default; the Architect and Tester join only for big changes or releases. Every handoff re-reads context.</td></tr>
+        <tr><td>Model per role</td><td>Sonnet for planning and coding, Haiku for testing and wording, no Opus on a Pro plan.</td></tr>
+        <tr><td>Lean context</td><td>A clean config with account connectors switched off (<code>--strict-mcp-config</code>) cut each run's starting context from about 70k to 33k tokens.</td></tr>
+        <tr><td>Least privilege</td><td>No permission bypass. An allow-list covers editing the repo, running tests and committing; pushing, deleting and reading secrets are denied.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>What I learned</h2>
+  <ul class="lessons">
+    <li><b>Structure is the product.</b> Paperclip's value for a solo founder is the board: every handoff, approval and dollar is in one place you can audit.</li>
+    <li><b>An agent doesn't have to be an LLM.</b> Most of the calling team is plain code. The org chart is about responsibility and visibility, not about adding model calls.</li>
+    <li><b>Ownership follows the run.</b> Writes are only accepted while an agent's wake-up is open. Work that finishes later has to ask for a new wake.</li>
+    <li><b>Reviews need a real path.</b> Paperclip rejects "waiting for review" unless someone owns the next step, so approvals became human-only confirmation cards.</li>
+    <li><b>Budgets can bite.</b> The default budget policy blocks runs with no priced usage, which paused an HTTP agent on its first run until I allowed them.</li>
+    <li><b>Agents must be idempotent.</b> Paperclip sometimes woke an agent twice for one assignment, so the caller locks each call attempt.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Where it ended up</h2>
+  <div class="status">
+    <div><span class="pill ok">Verified</span><h3>Calling team on Paperclip</h3><p>Intake → Compliance → approval card → Caller → Analyst → CRM Writer → follow-up, run end to end on a live instance.</p></div>
+    <div><span class="pill warn">Parked</span><h3>Dev team on Paperclip</h3><p>Fully configured, but Paperclip's pre-flight check for Claude Code agents fails on Windows (it strips system variables). It should work under WSL or Linux.</p></div>
+    <div><span class="pill info">Next</span><h3>Dev roles in Claude Code</h3><p>The same five roles, rules and cost limits now run as Claude Code subagents. Both Paperclip companies are exported and backed up.</p></div>
+  </div>
+</section>
+
+<footer>
+  Stack: Paperclip · Python 3.11 · FastAPI · Pipecat (Deepgram speech, OpenRouter gpt-4o-mini) · HubSpot / mock CRM · Claude Code · SQLite/Postgres · Railway (planned).<br>
+  The construction company and leads shown are fictional test data.
+</footer>
+</div>
