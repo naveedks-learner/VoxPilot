@@ -50,7 +50,11 @@ PAPERCLIP_HTTP_ADAPTER_PRIVATE_ENDPOINT_ALLOWLIST=http://localhost:8000 npx pape
 cd ../.. && uv run python scripts/bootstrap_paperclip.py      # creates company, 7 agents, routines
 cat .env.paperclip >> .env && uv run voiceops
 ```
-Open Paperclip at http://localhost:3100. The org chart, the issues for each call, budgets and routines all appear there. To approve a call in Paperclip, assign the `in_review` issue back to the agent with a comment saying "approve" or "reject". The voiceops dashboard buttons work too.
+Open Paperclip at http://localhost:3100. The org chart, the issues for each call, budgets and routines all appear there. **Approvals:** each call that needs you shows an *Approve / Reject* card in its issue thread (a human-only `request_confirmation`). Approving wakes the agent again. The voiceops dashboard buttons resolve the same card (local_trusted mode).
+
+Verified end to end on Paperclip 2026.1117.0: Intake → Compliance → approval card → Caller → Analyst → CRM Writer → follow-up scheduled.
+
+If port 8000 is taken, run voiceops with `PORT=8010` and pass `--voiceops-url http://localhost:8010` to the bootstrap, with the same URL in the allow-list variable.
 
 `npx paperclipai onboard` currently fails with "Cannot find package 'drizzle-orm'". Installing `drizzle-orm` alongside it, as above, works around that.
 
@@ -102,5 +106,5 @@ Deepgram is covered by the $200 credit. gpt-4o-mini costs about $0.001–0.003 p
 ## Tests
 
 ```bash
-uv run pytest            # 108 offline tests, no keys or network needed
+uv run pytest            # 116 offline tests, no keys or network needed
 ```

@@ -23,7 +23,7 @@ async def recover_local(ctx: AgentContext) -> int:
         refs = [r[0] for r in c.execute(select(open_tasks.c.lead_ref)).all()]
     n = 0
     for ref in refs:
-        if not ref.startswith("phone:"):
+        if not ref.startswith(("phone:", "call:")):
             try:
                 await ctx.crm.update_lead(lead_id_from_ref(ref), {"ai_call_status": CallStatus.NEW})
                 n += 1

@@ -46,6 +46,20 @@ class PaperclipOrchestrator:
         if run_id:
             self.run_ids[agent] = run_id
 
+    def has_run(self, agent: str) -> bool:
+        return agent in self.run_ids
+
+    async def wake(self, agent: str, task_id: str, reason: str) -> None:
+        """Ask Paperclip for a new heartbeat of `agent` on this issue."""
+        body = {"source": "automation", "triggerDetail": "callback", "reason": reason,
+                "payload": {"issueId": task_id, "taskId": task_id},
+                "idempotencyKey": f"{reason}:{task_id}"}
+        path = f"/agents/{self.agents[agent]['id']}/wakeup"
+        try:
+            await self._req(agent, "POST", path, body)
+        except PaperclipError:
+            await self._req(None, "POST", path, body)  # board fallback (local_trusted)
+
     def unbind_run(self, agent: str) -> None:
         """Called when a wake finishes; later callbacks (e.g. call ended) must not reuse it."""
         self.run_ids.pop(agent, None)

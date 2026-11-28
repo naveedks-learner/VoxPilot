@@ -152,3 +152,13 @@ async def test_block_sets_board_unblock_descriptor():
     assert body["status"] == "blocked"
     assert body["unblockDescriptor"] == {"owner": {"agentId": "id-compliance"},
                                          "action": "Review: no_consent"}
+
+
+@respx.mock
+async def test_wake_puts_issue_in_payload_with_idempotency():
+    route = respx.post(f"{BASE}/agents/id-caller/wakeup").mock(
+        return_value=httpx.Response(202, json={}))
+    await orch().wake("caller", "iss1", "call_finished")
+    body = json.loads(route.calls[0].request.content)
+    assert body["payload"]["issueId"] == "iss1" and body["triggerDetail"] == "callback"
+    assert body["idempotencyKey"] == "call_finished:iss1"

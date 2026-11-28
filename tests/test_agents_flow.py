@@ -189,3 +189,43 @@ async def test_recover_after_restart_requeues_claimed_leads(env):
     n = await recover_local(env)  # simulate restart: in-memory tasks gone
     assert n == 1 and env.store.open_task_for(lead.ref) is None
     assert (await env.crm.get_lead(lead.id)).ai_call_status == CallStatus.NEW
+
+
+async def test_call_finishing_after_run_requests_new_wake(env):
+    """Paperclip: a call that ends after the caller's run closed must not write directly;
+    the caller is re-woken and hands off from the stored call record."""
+    lead = env.crm.add_lead(name="Ravi", phone="9845012345")
+    env.llm.push(INTERESTED)
+    wakes = []
+    env.orch.has_run = lambda agent: False
+
+    async def wake(agent, task_id, reason):
+        wakes.append((agent, task_id, reason))
+    env.orch.wake = wake
+    await run(env)
+    (task,) = env.orch.tasks.values()
+    assert wakes == [("caller", task.id, "call_finished")]
+    assert task.assignee == "caller"  # not yet handed off
+
+    env.orch.has_run = lambda agent: True
+    task.status = "todo"
+    await dispatch("caller", task, env)
+    await env.orch.run_until_idle()
+    assert (await env.crm.get_lead(lead.id)).ai_call_status == CallStatus.INTERESTED
+    assert len(env.launcher.started) == 1  # no second call placed
+
+
+async def test_duplicate_caller_wake_places_one_call(env):
+    env.cfg.app.require_call_approval = False
+    env.crm.add_lead(name="Ravi", phone="9845012345")
+    started = []
+
+    async def slow_start(task_id, lead, phone, attempt, on_finished):
+        started.append(task_id)  # never finishes (ringing)
+        return "c1"
+    env.launcher.start_call = slow_start
+    await run(env)
+    (task,) = env.orch.tasks.values()
+    task.status = "todo"
+    await dispatch("caller", task, env)  # Paperclip woke the caller a second time
+    assert len(started) == 1

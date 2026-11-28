@@ -69,7 +69,11 @@ def main() -> None:
             body["reportsTo"] = agents[boss]["id"]
         a = call("POST", f"/companies/{cid}/agents", body)
         if name in BUDGET_CENTS:
-            call("PATCH", f"/agents/{a['id']}", {"budgetMonthlyCents": BUDGET_CENTS[name]})
+            # HTTP-adapter runs carry no priced usage receipt; with the default
+            # unpricedUsagePolicy=block Paperclip would pause the agent on its first run.
+            call("POST", f"/companies/{cid}/budgets/policies", {
+                "scopeType": "agent", "scopeId": a["id"], "amount": BUDGET_CENTS[name],
+                "unpricedUsagePolicy": "allow"})
         key = call("POST", f"/agents/{a['id']}/keys", {"name": "voiceops"})
         token = key.get("key") or key.get("token") or key.get("apiKey") or key.get("secret")
         if not token:

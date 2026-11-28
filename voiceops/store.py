@@ -144,6 +144,16 @@ class Store:
                              .order_by(calls.c.created_at)).all()
         return [CallRecord.model_validate(r[0]) for r in rows]
 
+    def call_for_task(self, task_id: str, attempt: int) -> CallRecord | None:
+        with self.engine.connect() as c:
+            rows = c.execute(select(calls.c.record).where(calls.c.task_id == task_id)
+                             .order_by(calls.c.created_at.desc())).all()
+        for r in rows:
+            rec = CallRecord.model_validate(r[0])
+            if rec.attempt == attempt:
+                return rec
+        return None
+
     def recent_calls(self, limit: int = 50) -> list[tuple[CallRecord, Analysis | None]]:
         with self.engine.connect() as c:
             rows = c.execute(select(calls.c.record, calls.c.analysis)
