@@ -1,0 +1,352 @@
+schema: "paperclip/v1"
+agents:
+  architect:
+    role: "engineer"
+    capabilities: "Designs big changes only. Writes design notes, not product code."
+    adapter:
+      config:
+        engine: "cli"
+        extraArgs:
+          - "--strict-mcp-config"
+        maxTurnsPerRun: 40
+        model: "claude-sonnet-5-5"
+        timeoutSec: 1800
+      runner: "legacy"
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        intervalSec: 0
+        maxConcurrentRuns: 1
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "3ca571a7-a942-4f52-bf10-8f858f3288b2"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "violet-ember"
+      schemaVersion: 1
+    inputs:
+      env:
+        CLAUDE_CONFIG_DIR:
+          description: "Optional default for CLAUDE_CONFIG_DIR on agent architect"
+          kind: "plain"
+          default: "D:\\ClaudeCode\\CRM_AgenticAI_Voice\\tools\\claude-agents"
+          portability: "system_dependent"
+          requirement: "optional"
+  cto:
+    role: "cto"
+    capabilities: "Turns board requests into small plans and delegates. Never writes code."
+    adapter:
+      config:
+        engine: "cli"
+        extraArgs:
+          - "--strict-mcp-config"
+        maxTurnsPerRun: 40
+        model: "claude-sonnet-5-5"
+        timeoutSec: 1800
+      runner: "legacy"
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        intervalSec: 0
+        maxConcurrentRuns: 1
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "8b3dff82-9fd8-4268-991b-4a97246ff1e7"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "pink-lemonade"
+      schemaVersion: 1
+    inputs:
+      env:
+        CLAUDE_CONFIG_DIR:
+          description: "Optional default for CLAUDE_CONFIG_DIR on agent cto"
+          kind: "plain"
+          default: "D:\\ClaudeCode\\CRM_AgenticAI_Voice\\tools\\claude-agents"
+          portability: "system_dependent"
+          requirement: "optional"
+  developer:
+    role: "engineer"
+    capabilities: "Implements assigned changes with tests (TDD) and commits on a branch."
+    adapter:
+      config:
+        engine: "cli"
+        extraArgs:
+          - "--strict-mcp-config"
+        maxTurnsPerRun: 120
+        model: "claude-sonnet-5-5"
+        timeoutSec: 1800
+      runner: "legacy"
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        intervalSec: 0
+        maxConcurrentRuns: 1
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "6e56399d-a56b-425c-8e9d-baa9e5d46e8d"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "pink-lemonade"
+      schemaVersion: 1
+    inputs:
+      env:
+        CLAUDE_CONFIG_DIR:
+          description: "Optional default for CLAUDE_CONFIG_DIR on agent developer"
+          kind: "plain"
+          default: "D:\\ClaudeCode\\CRM_AgenticAI_Voice\\tools\\claude-agents"
+          portability: "system_dependent"
+          requirement: "optional"
+  marketing:
+    role: "cmo"
+    capabilities: "Customer-facing wording: call script, FAQs, pitch material. Manual use only."
+    adapter:
+      config:
+        engine: "cli"
+        extraArgs:
+          - "--strict-mcp-config"
+        maxTurnsPerRun: 30
+        model: "claude-haiku-5-5"
+        timeoutSec: 1800
+      runner: "legacy"
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        intervalSec: 0
+        maxConcurrentRuns: 1
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "3f77ce2c-961c-4749-8106-26e4a24002bd"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "coral-mint"
+      schemaVersion: 1
+    inputs:
+      env:
+        CLAUDE_CONFIG_DIR:
+          description: "Optional default for CLAUDE_CONFIG_DIR on agent marketing"
+          kind: "plain"
+          default: "D:\\ClaudeCode\\CRM_AgenticAI_Voice\\tools\\claude-agents"
+          portability: "system_dependent"
+          requirement: "optional"
+  tester:
+    role: "qa"
+    capabilities: "Release testing: runs the suite, probes edge cases, reports. Rarely used."
+    adapter:
+      config:
+        engine: "cli"
+        extraArgs:
+          - "--strict-mcp-config"
+        maxTurnsPerRun: 40
+        model: "claude-haiku-5-5"
+        nonInteractivePermissions: "deny"
+        permissionMode: "approve-reads"
+        timeoutSec: 1800
+      runner: "legacy"
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        intervalSec: 0
+        maxConcurrentRuns: 1
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "83e13f18-dd7d-441c-8046-257131614db4"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "pink-lemonade"
+      schemaVersion: 1
+    inputs:
+      env:
+        CLAUDE_CONFIG_DIR:
+          description: "Optional default for CLAUDE_CONFIG_DIR on agent tester"
+          kind: "plain"
+          default: "D:\\ClaudeCode\\CRM_AgenticAI_Voice\\tools\\claude-agents"
+          portability: "system_dependent"
+          requirement: "optional"
+projects:
+  voiceops:
+    status: "backlog"
+schemaVersion: 7
+sidebar:
+  agents:
+    - "cto"
+    - "architect"
+    - "developer"
+    - "marketing"
+    - "tester"
+  projects:
+    - "voiceops"

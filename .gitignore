@@ -9,3 +9,4 @@ node_modules/
 .superpowers/
 .env.paperclip
 tools/
+backup/paperclip-instance/

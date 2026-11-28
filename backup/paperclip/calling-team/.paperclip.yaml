@@ -1,0 +1,1593 @@
+schema: "paperclip/v1"
+agents:
+  analyst:
+    role: "general"
+    capabilities: "Summarises calls and decides outcomes"
+    adapter:
+      config:
+        timeoutMs: 180000
+        url: "http://localhost:8010/agents/analyst/wake"
+      runner: "legacy"
+      type: "http"
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "397bace6-247b-4799-bc0f-3f1965f8e874"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    budgetMonthlyCents: 300
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "bubblegum-sky"
+      schemaVersion: 1
+  caller:
+    role: "general"
+    capabilities: "Places outbound AI voice calls"
+    adapter:
+      config:
+        timeoutMs: 180000
+        url: "http://localhost:8010/agents/caller/wake"
+      runner: "legacy"
+      type: "http"
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "aa880d6b-9c04-4549-9372-c0007f97cb26"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    budgetMonthlyCents: 500
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "violet-ember"
+      schemaVersion: 1
+  compliance:
+    role: "general"
+    capabilities: "Deterministic TRAI/consent/DND/time-window checks"
+    adapter:
+      config:
+        timeoutMs: 180000
+        url: "http://localhost:8010/agents/compliance/wake"
+      runner: "legacy"
+      type: "http"
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "ad472332-beb4-46c9-be00-a2393213a9f6"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "flamingo-jade"
+      schemaVersion: 1
+  crm-writer:
+    role: "general"
+    capabilities: "Writes outcomes to the CRM; sensitive changes need review"
+    adapter:
+      config:
+        timeoutMs: 180000
+        url: "http://localhost:8010/agents/crm_writer/wake"
+      runner: "legacy"
+      type: "http"
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "24751210-5adc-42c7-a64c-162b6080f7c8"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "tangerine-cobalt"
+      schemaVersion: 1
+  followup:
+    role: "general"
+    capabilities: "Re-queues leads per follow-up rules"
+    adapter:
+      config:
+        timeoutMs: 180000
+        url: "http://localhost:8010/agents/followup/wake"
+      runner: "legacy"
+      type: "http"
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "e7728e61-8d27-40f3-8f6b-6cc2f2d1afc5"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "pink-lemonade"
+      schemaVersion: 1
+  intake:
+    role: "general"
+    capabilities: "Polls the CRM for new leads and opens call tasks"
+    adapter:
+      config:
+        timeoutMs: 180000
+        url: "http://localhost:8010/agents/intake/wake"
+      runner: "legacy"
+      type: "http"
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "09f24e84-ec1d-4f7e-b037-fccfea2f5693"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "flamingo-jade"
+      schemaVersion: 1
+  manager:
+    role: "ceo"
+    capabilities: "Daily digest, escalations, oversees the calling team"
+    adapter:
+      config:
+        timeoutMs: 180000
+        url: "http://localhost:8010/agents/manager/wake"
+      runner: "legacy"
+      type: "http"
+    permissions:
+      canCreateAgents: true
+      canCreateSkills: true
+    permissionGrants:
+      -
+        permissionKey: "agents:configure"
+      -
+        permissionKey: "agents:read"
+      -
+        permissionKey: "agents:suggest-changes"
+      -
+        permissionKey: "audit:view_agent_actions"
+      -
+        permissionKey: "inbox:manage"
+        scope:
+          responsibleUserOnly: true
+      -
+        permissionKey: "skills:create"
+      -
+        permissionKey: "skills:suggest-changes"
+      -
+        permissionKey: "tasks:assign"
+      -
+        permissionKey: "tasks:assign_scope"
+        scope:
+          subtreeRootAgentId: "9b5b5cb2-b756-4e62-88d1-8add38b95379"
+      -
+        permissionKey: "tasks:manage_active_checkouts"
+      -
+        permissionKey: "tools:manage_connections"
+      -
+        permissionKey: "tools:manage_profiles"
+      -
+        permissionKey: "tools:manage_runtime"
+      -
+        permissionKey: "tools:use"
+      -
+        permissionKey: "tools:view_audit"
+    budgetMonthlyCents: 100
+    appearance:
+      characterVersion: "cap-v1"
+      paletteId: "turquoise-cherry"
+      schemaVersion: 1
+projects:
+  outbound-calls:
+    status: "backlog"
+routines:
+  daily-calling-digest:
+    concurrencyPolicy: "skip_if_active"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "0 19 * * *"
+        timezone: "Asia/Kolkata"
+  poll-crm-for-new-leads:
+    concurrencyPolicy: "skip_if_active"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "*/5 * * * *"
+        timezone: "Asia/Kolkata"
+  queue-due-follow-up-calls:
+    concurrencyPolicy: "skip_if_active"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "*/15 * * * *"
+        timezone: "Asia/Kolkata"
+schemaVersion: 7
+sidebar:
+  agents:
+    - "manager"
+    - "analyst"
+    - "caller"
+    - "compliance"
+    - "crm-writer"
+    - "followup"
+    - "intake"
+  projects:
+    - "outbound-calls"
+tasks:
+  bui-1:
+    blockedBy:
+      - "bui-2"
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "intake"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/intake/wake"
+        createdAt: "2026-11-28T03:05:19.338Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "intake"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/intake/wake"
+        createdAt: "2026-11-28T03:05:21.616Z"
+    createdAt: "2026-11-28T03:05:15.009Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-1/documents/continuation-summary.md"
+    identifier: "BUI-1"
+    priority: "medium"
+    startedAt: "2026-11-28T03:05:21.330Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T03:06:53.245Z"
+  bui-10:
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "followup"
+        authorType: "agent"
+        body: "Follow-up run: 0 call tasks queued."
+        createdAt: "2026-11-28T03:15:03.033Z"
+    completedAt: "2026-11-28T03:15:02.923Z"
+    createdAt: "2026-11-28T03:15:00.520Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-10/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-10/documents/payload.md"
+    identifier: "BUI-10"
+    priority: "medium"
+    startedAt: "2026-11-28T03:15:02.443Z"
+    status: "done"
+    updatedAt: "2026-11-28T03:15:03.035Z"
+  bui-11:
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "🙋 Human approval needed: Compliance checks passed. Approve AI call to Kavya Rao (+919845066666), attempt 1?"
+        createdAt: "2026-11-28T03:16:17.258Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "Compliance passed (attempt 1). Please place the call."
+        createdAt: "2026-11-28T03:16:38.320Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "caller"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/caller/wake"
+        createdAt: "2026-11-28T03:16:39.769Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "caller"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/caller/wake"
+        createdAt: "2026-11-28T03:16:41.439Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "caller"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/caller/wake"
+        createdAt: "2026-11-28T03:17:46.002Z"
+      -
+        metadata:
+          version: 1
+          recovery:
+            kind: "disposition_repair_escalated"
+            actionId: "8ac263b1-6be7-461f-8c6b-2594d67235ed"
+            assigneeAgentId: "aa880d6b-9c04-4549-9372-c0007f97cb26"
+            attemptCount: 2
+            maxAttempts: 2
+            reason: "unchanged_source_state_exhausted"
+          sections:
+            -
+              title: "Recovery"
+              rows:
+                -
+                  label: "Recovery action"
+                  type: "key_value"
+                  value: "8ac263b1-6be7-461f-8c6b-2594d67235ed"
+                -
+                  label: "Cause"
+                  type: "key_value"
+                  value: "deliberate_wait_without_target"
+                -
+                  label: "Previous status"
+                  type: "key_value"
+                  value: "in_progress"
+                -
+                  label: "Recovery owner"
+                  type: "key_value"
+                  value: "board"
+                -
+                  title: "succeeded"
+                  label: "Latest run"
+                  runId: "724ece08-d8c3-4535-8481-67084aa56c4f"
+                  type: "run_link"
+          sourceRunId: "724ece08-d8c3-4535-8481-67084aa56c4f"
+        authorType: "system"
+        body: "Paperclip exhausted the bounded original-owner disposition repair without a durable source-state change.\n\n- Attempts: 2/2\n- Terminal reason: `unchanged_source_state_exhausted`\n- Recovery owner: board\n- Source ownership: unchanged; reassignment requires an explicit decision or a policy-defined serious failure.\n\nNext action: repair the liveness disposition or request an explicit source-owner decision."
+        createdAt: "2026-11-28T03:17:46.245Z"
+        presentation:
+          title: "Agent needs attention"
+          kind: "system_notice"
+          density: "compact"
+          detailsDefaultOpen: false
+          tone: "warning"
+    createdAt: "2026-11-28T03:16:15.559Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-11/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-11/documents/payload.md"
+    identifier: "BUI-11"
+    priority: "medium"
+    startedAt: "2026-11-28T03:17:45.754Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T03:17:46.246Z"
+  bui-12:
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "🙋 Human approval needed: Compliance checks passed. Approve AI call to Rahul Mehta (+919845077777), attempt 1?"
+        createdAt: "2026-11-28T03:18:27.648Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "Compliance passed (attempt 1). Please place the call."
+        createdAt: "2026-11-28T03:18:48.597Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "caller"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/caller/wake"
+        createdAt: "2026-11-28T03:18:50.031Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "caller"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/caller/wake"
+        createdAt: "2026-11-28T03:18:51.662Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "caller"
+        authorType: "agent"
+        body: "Call finished: no_answer, 0s, 0 turns."
+        createdAt: "2026-11-28T03:19:55.992Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "analyst"
+        authorType: "agent"
+        body: "Outcome NO_ANSWER: Call attempt 1: no answer."
+        createdAt: "2026-11-28T03:19:57.706Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "crm-writer"
+        authorType: "agent"
+        body: "CRM updated: NO_ANSWER. Next follow-up 2026-11-28T07:19:58.978489+00:00."
+        createdAt: "2026-11-28T03:19:59.317Z"
+    completedAt: "2026-11-28T03:19:59.216Z"
+    createdAt: "2026-11-28T03:18:25.901Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-12/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-12/documents/payload.md"
+    identifier: "BUI-12"
+    priority: "medium"
+    startedAt: "2026-11-28T03:19:58.913Z"
+    status: "done"
+    updatedAt: "2026-11-28T03:19:59.319Z"
+  bui-13:
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "intake"
+        authorType: "agent"
+        body: "Intake run: 0 queued, 0 skipped."
+        createdAt: "2026-11-28T03:20:01.686Z"
+    completedAt: "2026-11-28T03:20:01.589Z"
+    createdAt: "2026-11-28T03:20:00.068Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-13/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-13/documents/payload.md"
+    identifier: "BUI-13"
+    priority: "medium"
+    startedAt: "2026-11-28T03:20:01.231Z"
+    status: "done"
+    updatedAt: "2026-11-28T03:20:01.687Z"
+  bui-14:
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "🙋 Human approval needed: Compliance checks passed. Approve AI call to Meera Joshi (+919845088888), attempt 1?"
+        createdAt: "2026-11-28T03:20:47.470Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "Compliance passed (attempt 1). Please place the call."
+        createdAt: "2026-11-28T03:21:08.230Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "caller"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/caller/wake"
+        createdAt: "2026-11-28T03:21:09.696Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "caller"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/caller/wake"
+        createdAt: "2026-11-28T03:21:11.286Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "caller"
+        authorType: "agent"
+        body: "Call finished: no_answer, 0s, 0 turns."
+        createdAt: "2026-11-28T03:22:14.584Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "analyst"
+        authorType: "agent"
+        body: "Outcome NO_ANSWER: Call attempt 1: no answer."
+        createdAt: "2026-11-28T03:22:16.385Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "crm-writer"
+        authorType: "agent"
+        body: "CRM updated: NO_ANSWER. Next follow-up 2026-11-28T07:22:17.618285+00:00."
+        createdAt: "2026-11-28T03:22:17.937Z"
+    completedAt: "2026-11-28T03:22:17.853Z"
+    createdAt: "2026-11-28T03:20:45.464Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-14/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-14/documents/payload.md"
+    identifier: "BUI-14"
+    priority: "medium"
+    startedAt: "2026-11-28T03:22:17.561Z"
+    status: "done"
+    updatedAt: "2026-11-28T03:22:17.938Z"
+  bui-15:
+    createdAt: "2026-11-28T03:59:42.676Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-15/documents/continuation-summary.md"
+    identifier: "BUI-15"
+    priority: "medium"
+    startedAt: "2026-11-28T03:59:43.365Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T03:59:55.766Z"
+  bui-16:
+    createdAt: "2026-11-28T03:59:43.285Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-16/documents/continuation-summary.md"
+    identifier: "BUI-16"
+    priority: "medium"
+    startedAt: "2026-11-28T03:59:43.704Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T03:59:55.766Z"
+  bui-17:
+    createdAt: "2026-11-28T04:00:00.159Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-17/documents/continuation-summary.md"
+    identifier: "BUI-17"
+    priority: "medium"
+    startedAt: "2026-11-28T04:00:00.480Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:00:10.767Z"
+  bui-18:
+    createdAt: "2026-11-28T04:00:00.482Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-18/documents/continuation-summary.md"
+    identifier: "BUI-18"
+    priority: "medium"
+    startedAt: "2026-11-28T04:00:00.790Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:00:10.767Z"
+  bui-19:
+    createdAt: "2026-11-28T04:05:00.117Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-19/documents/continuation-summary.md"
+    identifier: "BUI-19"
+    priority: "medium"
+    startedAt: "2026-11-28T04:05:01.129Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:05:17.343Z"
+  bui-2:
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/compliance/wake"
+        createdAt: "2026-11-28T03:05:23.532Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/compliance/wake"
+        createdAt: "2026-11-28T03:05:25.494Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/compliance/wake"
+        createdAt: "2026-11-28T03:06:33.625Z"
+      -
+        metadata:
+          version: 1
+          recovery:
+            kind: "disposition_repair_escalated"
+            actionId: "5dca8af7-e037-452a-b2cd-5784fe9199e3"
+            assigneeAgentId: "ad472332-beb4-46c9-be00-a2393213a9f6"
+            attemptCount: 2
+            maxAttempts: 2
+            reason: "unchanged_source_state_exhausted"
+          sections:
+            -
+              title: "Recovery"
+              rows:
+                -
+                  label: "Recovery action"
+                  type: "key_value"
+                  value: "5dca8af7-e037-452a-b2cd-5784fe9199e3"
+                -
+                  label: "Cause"
+                  type: "key_value"
+                  value: "deliberate_wait_without_target"
+                -
+                  label: "Previous status"
+                  type: "key_value"
+                  value: "in_progress"
+                -
+                  label: "Recovery owner"
+                  type: "key_value"
+                  value: "board"
+                -
+                  title: "succeeded"
+                  label: "Latest run"
+                  runId: "4c996852-6020-49ac-9fb2-77a866f34257"
+                  type: "run_link"
+          sourceRunId: "4c996852-6020-49ac-9fb2-77a866f34257"
+        authorType: "system"
+        body: "Paperclip exhausted the bounded original-owner disposition repair without a durable source-state change.\n\n- Attempts: 2/2\n- Terminal reason: `unchanged_source_state_exhausted`\n- Recovery owner: board\n- Source ownership: unchanged; reassignment requires an explicit decision or a policy-defined serious failure.\n\nNext action: repair the liveness disposition or request an explicit source-owner decision."
+        createdAt: "2026-11-28T03:06:33.894Z"
+        presentation:
+          title: "Agent needs attention"
+          kind: "system_notice"
+          density: "compact"
+          detailsDefaultOpen: false
+          tone: "warning"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "Blocked: agent error: PaperclipError: PUT /issues/a6ab26ea-d016-4c00-ad1f-6bc8913da252/documents/payload -> 409: {\"error\":\"Document update requires baseRevisionId. GET the current document, read its body and latestRevisionId, then set baseRevisionId to that latestRevisionId when updating.\",\"details\":{\"currentRevisionId\":\"16465d74-1fad-4231-827a-e1be4f67bafc\"}}"
+        createdAt: "2026-11-28T03:06:34.188Z"
+    createdAt: "2026-11-28T03:05:21.925Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-2/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-2/documents/payload.md"
+    identifier: "BUI-2"
+    parent: "bui-1"
+    priority: "medium"
+    startedAt: "2026-11-28T03:06:33.708Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T03:06:34.190Z"
+  bui-20:
+    createdAt: "2026-11-28T04:10:00.083Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-20/documents/continuation-summary.md"
+    identifier: "BUI-20"
+    priority: "medium"
+    startedAt: "2026-11-28T04:10:00.896Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:10:17.328Z"
+  bui-21:
+    createdAt: "2026-11-28T04:15:00.068Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-21/documents/continuation-summary.md"
+    identifier: "BUI-21"
+    priority: "medium"
+    startedAt: "2026-11-28T04:15:00.669Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:15:16.867Z"
+  bui-22:
+    createdAt: "2026-11-28T04:15:00.594Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-22/documents/continuation-summary.md"
+    identifier: "BUI-22"
+    priority: "medium"
+    startedAt: "2026-11-28T04:15:00.915Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:15:16.867Z"
+  bui-23:
+    createdAt: "2026-11-28T04:20:00.063Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-23/documents/continuation-summary.md"
+    identifier: "BUI-23"
+    priority: "medium"
+    startedAt: "2026-11-28T04:20:00.734Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:20:16.721Z"
+  bui-24:
+    createdAt: "2026-11-28T04:25:00.068Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-24/documents/continuation-summary.md"
+    identifier: "BUI-24"
+    priority: "medium"
+    startedAt: "2026-11-28T04:25:00.442Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:25:16.488Z"
+  bui-25:
+    createdAt: "2026-11-28T04:30:00.083Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-25/documents/continuation-summary.md"
+    identifier: "BUI-25"
+    priority: "medium"
+    startedAt: "2026-11-28T04:30:00.797Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:30:16.842Z"
+  bui-26:
+    createdAt: "2026-11-28T04:30:00.618Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-26/documents/continuation-summary.md"
+    identifier: "BUI-26"
+    priority: "medium"
+    startedAt: "2026-11-28T04:30:00.989Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:30:16.842Z"
+  bui-27:
+    createdAt: "2026-11-28T04:35:00.320Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-27/documents/continuation-summary.md"
+    identifier: "BUI-27"
+    priority: "medium"
+    startedAt: "2026-11-28T04:35:01.104Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:35:17.046Z"
+  bui-28:
+    createdAt: "2026-11-28T04:40:00.064Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-28/documents/continuation-summary.md"
+    identifier: "BUI-28"
+    priority: "medium"
+    startedAt: "2026-11-28T04:40:00.853Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T04:40:16.913Z"
+  bui-3:
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/compliance/wake"
+        createdAt: "2026-11-28T03:06:50.906Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/compliance/wake"
+        createdAt: "2026-11-28T03:06:52.344Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "internal_agent_write"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "internal_agent_write"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "HTTP POST http://localhost:8010/agents/compliance/wake"
+        createdAt: "2026-11-28T03:07:57.139Z"
+      -
+        metadata:
+          version: 1
+          recovery:
+            kind: "disposition_repair_escalated"
+            actionId: "e46351ed-003b-40d8-921b-ed548aa854a8"
+            assigneeAgentId: "ad472332-beb4-46c9-be00-a2393213a9f6"
+            attemptCount: 2
+            maxAttempts: 2
+            reason: "unchanged_source_state_exhausted"
+          sections:
+            -
+              title: "Recovery"
+              rows:
+                -
+                  label: "Recovery action"
+                  type: "key_value"
+                  value: "e46351ed-003b-40d8-921b-ed548aa854a8"
+                -
+                  label: "Cause"
+                  type: "key_value"
+                  value: "deliberate_wait_without_target"
+                -
+                  label: "Previous status"
+                  type: "key_value"
+                  value: "in_progress"
+                -
+                  label: "Recovery owner"
+                  type: "key_value"
+                  value: "board"
+                -
+                  title: "succeeded"
+                  label: "Latest run"
+                  runId: "d261d089-4b23-422b-a4e1-10d63e5cb6c3"
+                  type: "run_link"
+          sourceRunId: "d261d089-4b23-422b-a4e1-10d63e5cb6c3"
+        authorType: "system"
+        body: "Paperclip exhausted the bounded original-owner disposition repair without a durable source-state change.\n\n- Attempts: 2/2\n- Terminal reason: `unchanged_source_state_exhausted`\n- Recovery owner: board\n- Source ownership: unchanged; reassignment requires an explicit decision or a policy-defined serious failure.\n\nNext action: repair the liveness disposition or request an explicit source-owner decision."
+        createdAt: "2026-11-28T03:07:57.344Z"
+        presentation:
+          title: "Agent needs attention"
+          kind: "system_notice"
+          density: "compact"
+          detailsDefaultOpen: false
+          tone: "warning"
+    createdAt: "2026-11-28T03:06:49.465Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-3/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-3/documents/payload.md"
+    identifier: "BUI-3"
+    priority: "medium"
+    startedAt: "2026-11-28T03:06:49.852Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T03:07:57.345Z"
+  bui-4:
+    createdAt: "2026-11-28T03:08:35.807Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-4/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-4/documents/payload.md"
+    identifier: "BUI-4"
+    priority: "medium"
+    startedAt: "2026-11-28T03:08:36.961Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T03:08:52.425Z"
+  bui-5:
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "intake"
+        authorType: "agent"
+        body: "Intake run: 0 queued, 0 skipped."
+        createdAt: "2026-11-28T03:10:02.280Z"
+    completedAt: "2026-11-28T03:10:02.192Z"
+    createdAt: "2026-11-28T03:10:00.057Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-5/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-5/documents/payload.md"
+    identifier: "BUI-5"
+    priority: "medium"
+    startedAt: "2026-11-28T03:10:01.947Z"
+    status: "done"
+    updatedAt: "2026-11-28T03:10:02.282Z"
+  bui-6:
+    createdAt: "2026-11-28T03:10:16.713Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-6/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-6/documents/payload.md"
+    identifier: "BUI-6"
+    priority: "medium"
+    startedAt: "2026-11-28T03:10:17.851Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T03:10:33.442Z"
+  bui-7:
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "🙋 Human approval needed: Compliance checks passed. Approve AI call to Divya Nair (+919845044444), attempt 1?"
+        createdAt: "2026-11-28T03:12:47.071Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "Compliance passed (attempt 1). Please place the call."
+        createdAt: "2026-11-28T03:13:20.618Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "caller"
+        authorType: "agent"
+        body: "Blocked: agent error: LocalProtocolError: Illegal header value b'Bearer '"
+        createdAt: "2026-11-28T03:13:22.771Z"
+    createdAt: "2026-11-28T03:12:43.762Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-7/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-7/documents/payload.md"
+    identifier: "BUI-7"
+    priority: "medium"
+    startedAt: "2026-11-28T03:13:22.029Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T03:13:23.077Z"
+  bui-8:
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "🙋 Human approval needed: Compliance checks passed. Approve AI call to Vikram Singh (+919845055555), attempt 1?"
+        createdAt: "2026-11-28T03:14:41.327Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "Blocked: agent error: PaperclipError: PATCH /issues/ffb485f6-871d-4fc5-81ba-33adac049374 -> 409: {\"error\":\"Cannot assign work to a paused agent. Assign an invokable agent, leave the issue unassigned, or escalate to a board operator instead.\",\"details\":{\"assigneeAgentId\":\"aa880d6b-9c04-4549-9372-c0007f97cb26\",\"assigneeStatus\":\"paused\"}}"
+        createdAt: "2026-11-28T03:15:03.343Z"
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "compliance"
+        authorType: "agent"
+        body: "Blocked: agent error: PaperclipError: PATCH /issues/ffb485f6-871d-4fc5-81ba-33adac049374 -> 409: {\"error\":\"Cannot assign work to a paused agent. Assign an invokable agent, leave the issue unassigned, or escalate to a board operator instead.\",\"details\":{\"assigneeAgentId\":\"aa880d6b-9c04-4549-9372-c0007f97cb26\",\"assigneeStatus\":\"paused\"}}"
+        createdAt: "2026-11-28T03:15:05.414Z"
+    createdAt: "2026-11-28T03:14:39.274Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-8/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-8/documents/payload.md"
+    identifier: "BUI-8"
+    priority: "medium"
+    startedAt: "2026-11-28T03:15:04.855Z"
+    status: "blocked"
+    updatedAt: "2026-11-28T03:15:05.659Z"
+  bui-9:
+    comments:
+      -
+        metadata:
+          version: 1
+          authorizationReason: "allow_self"
+          sections:
+            -
+              title: "Authorization"
+              rows:
+                -
+                  label: "Reason"
+                  type: "key_value"
+                  value: "allow_self"
+        authorAgentSlug: "intake"
+        authorType: "agent"
+        body: "Intake run: 0 queued, 0 skipped."
+        createdAt: "2026-11-28T03:15:02.372Z"
+    completedAt: "2026-11-28T03:15:02.242Z"
+    createdAt: "2026-11-28T03:15:00.073Z"
+    documents:
+      -
+        title: "Continuation Summary"
+        format: "markdown"
+        key: "continuation-summary"
+        path: "tasks/bui-9/documents/continuation-summary.md"
+      -
+        title: "Agent payload"
+        format: "markdown"
+        key: "payload"
+        path: "tasks/bui-9/documents/payload.md"
+    identifier: "BUI-9"
+    priority: "medium"
+    startedAt: "2026-11-28T03:15:01.910Z"
+    status: "done"
+    updatedAt: "2026-11-28T03:15:02.373Z"
