@@ -1,0 +1,429 @@
+<title>voiceops Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: blueprint sheet. A wide column of figure plates, each one mechanism; text stays short beside it. */
+:root {
+  --bg: #f3f5f8;
+  --plate: #ffffff;
+  --ink: #18202b;
+  --muted: #5d6877;
+  --rule: #d6dce4;
+  --agent: #2457c5;   --agent-soft: #e6edfb;
+  --voice: #0d7a6f;   --voice-soft: #e0f3f0;
+  --human: #b2600a;   --human-soft: #fcefdf;
+  --ext: #6b7280;     --ext-soft: #eef0f3;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141b; --plate: #151d27; --ink: #e3e9f0; --muted: #94a1b2; --rule: #283544;
+    --agent: #7ea4f5; --agent-soft: #1a2945; --voice: #4fc7b8; --voice-soft: #12302c;
+    --human: #f2a54e; --human-soft: #3b2a15; --ext: #9aa3b0; --ext-soft: #1e2833;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141b; --plate: #151d27; --ink: #e3e9f0; --muted: #94a1b2; --rule: #283544;
+  --agent: #7ea4f5; --agent-soft: #1a2945; --voice: #4fc7b8; --voice-soft: #12302c;
+  --human: #f2a54e; --human-soft: #3b2a15; --ext: #9aa3b0; --ext-soft: #1e2833;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15.5px/1.6 var(--body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2 { font-family: var(--display); line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 4.4vw, 2.7rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.3rem; }
+p { margin: 0; max-width: 72ch; }
+header { display: grid; gap: 12px; padding-bottom: 8px; }
+.tag { font: 500 0.74rem/1 var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--agent); }
+.lede { color: var(--muted); font-size: 1.08rem; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 0.8rem/1.4 var(--mono); color: var(--muted); padding-top: 6px; }
+.key span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.k-agent::before { background: var(--agent-soft); border: 1.5px solid var(--agent); }
+.k-voice::before { background: var(--voice-soft); border: 1.5px solid var(--voice); }
+.k-human::before { background: var(--human-soft); border: 1.5px solid var(--human); }
+.k-ext::before { background: var(--ext-soft); border: 1.5px dashed var(--ext); }
+nav { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; }
+nav a { font: 500 0.82rem/1 var(--mono); color: var(--ink); text-decoration: none; border: 1px solid var(--rule); background: var(--plate); padding: 8px 11px; border-radius: 6px; }
+nav a:hover, nav a:focus-visible { border-color: var(--agent); color: var(--agent); outline: none; }
+section { display: grid; gap: 12px; padding-top: 44px; scroll-margin-top: 16px; }
+.plate { background: var(--plate); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.scroll { overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; color: var(--ink); }
+.w-map { min-width: 820px; } .w-flow { min-width: 900px; } .w-pipe { min-width: 820px; } .w-state { min-width: 760px; }
+figcaption { color: var(--muted); font-size: 0.88rem; max-width: 80ch; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.cols > div { background: var(--plate); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.cols h3 { margin: 0; font: 600 1rem/1.3 var(--display); }
+.cols ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.92rem; }
+.table { overflow-x: auto; background: var(--plate); border: 1px solid var(--rule); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 13px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 500 0.72rem/1.3 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td code { font: 0.84rem var(--mono); white-space: nowrap; }
+td.grp { font: 600 0.78rem/1.3 var(--mono); color: var(--agent); background: var(--agent-soft); letter-spacing: 0.04em; }
+footer { padding-top: 44px; font: 0.8rem/1.6 var(--mono); color: var(--muted); }
+</style>
+
+<div class="wrap">
+<header>
+  <span class="tag">voiceops · system reference</span>
+  <h1>How the AI calling system fits together</h1>
+  <p class="lede">New construction leads land in a CRM. A team of agents checks each one, places an AI voice call, writes the outcome back, and schedules follow-ups. You approve the steps that matter.</p>
+  <div class="key"><span class="k-agent">agent service (Python)</span><span class="k-voice">voice runtime</span><span class="k-human">you (human approval)</span><span class="k-ext">external / optional</span></div>
+  <nav aria-label="Sections">
+    <a href="#map">System map</a><a href="#journey">Lead journey</a><a href="#call">Live call</a><a href="#states">Statuses</a><a href="#components">Components</a><a href="#deploy">Deployment</a>
+  </nav>
+</header>
+
+<section id="map">
+  <h2>System map</h2>
+  <div class="plate">
+    <div class="scroll">
+    <svg class="w-map" viewBox="0 0 1000 560" role="img" aria-label="System map. Leads from websites and portals land in the CRM (HubSpot or the mock CRM). The voiceops service holds seven agents, an orchestrator that is either local or Paperclip, a store, rules, config and ops pages. The Voice Caller starts calls in the Pipecat voice runtime, which uses Deepgram speech-to-text, an LLM via OpenRouter and Deepgram text-to-speech, and reaches the lead by simulated text, browser softphone or Twilio. You approve through the ops dashboard.">
+      <defs>
+        <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+      </defs>
+      <!-- column A: outside world -->
+      <rect x="20" y="40" width="180" height="60" rx="7" fill="var(--ext-soft)" stroke="var(--ext)" stroke-dasharray="5 4" stroke-width="1.5"/>
+      <text x="110" y="65" text-anchor="middle" font-family="var(--display)" font-size="13" font-weight="600" fill="currentColor">Lead sources</text>
+      <text x="110" y="84" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.65">website · portals · ads</text>
+      <rect x="20" y="150" width="180" height="110" rx="7" fill="var(--ext-soft)" stroke="var(--ext)" stroke-width="1.5"/>
+      <text x="110" y="176" text-anchor="middle" font-family="var(--display)" font-size="13" font-weight="600" fill="currentColor">CRM</text>
+      <g font-family="var(--mono)" font-size="11" fill="currentColor" fill-opacity="0.75">
+        <text x="40" y="203">HubSpot (free)</text>
+        <text x="40" y="225">Mock CRM (built in)</text>
+        <text x="40" y="247">any CRM via adapter</text>
+      </g>
+      <rect x="20" y="330" width="180" height="80" rx="7" fill="var(--ext-soft)" stroke="var(--ext)" stroke-dasharray="5 4" stroke-width="1.5"/>
+      <text x="110" y="358" text-anchor="middle" font-family="var(--display)" font-size="13" font-weight="600" fill="currentColor">Paperclip</text>
+      <text x="110" y="377" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.65">optional orchestrator</text>
+      <text x="110" y="393" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.65">board · routines · budgets</text>
+      <rect x="20" y="450" width="180" height="80" rx="7" fill="var(--human-soft)" stroke="var(--human)" stroke-width="1.5"/>
+      <text x="110" y="480" text-anchor="middle" font-family="var(--display)" font-size="13" font-weight="600" fill="currentColor">You</text>
+      <text x="110" y="499" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--human)">approve calls</text>
+      <text x="110" y="515" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--human)">approve DNC changes</text>
+
+      <!-- column B: voiceops service -->
+      <rect x="250" y="20" width="440" height="520" rx="10" fill="none" stroke="var(--agent)" stroke-width="1.5"/>
+      <text x="266" y="42" font-family="var(--display)" font-size="13" font-weight="700" fill="var(--agent)">voiceops service · FastAPI</text>
+      <rect x="270" y="56" width="400" height="190" rx="7" fill="var(--agent-soft)" stroke="var(--agent)" stroke-width="1"/>
+      <text x="286" y="78" font-family="var(--mono)" font-size="11" font-weight="500" fill="currentColor">agent team</text>
+      <g font-family="var(--display)" font-size="11.5" font-weight="600" text-anchor="middle" fill="currentColor">
+        <rect x="282" y="92" width="88" height="40" rx="5" fill="var(--plate)" stroke="var(--agent)" stroke-width="1"/><text x="326" y="116">Lead Intake</text>
+        <rect x="378" y="92" width="88" height="40" rx="5" fill="var(--plate)" stroke="var(--agent)" stroke-width="1"/><text x="422" y="116">Compliance</text>
+        <rect x="474" y="92" width="88" height="40" rx="5" fill="var(--plate)" stroke="var(--voice)" stroke-width="2"/><text x="518" y="116">Voice Caller</text>
+        <rect x="570" y="92" width="88" height="40" rx="5" fill="var(--plate)" stroke="var(--agent)" stroke-width="2"/><text x="614" y="116">Analyst</text>
+        <rect x="282" y="146" width="88" height="40" rx="5" fill="var(--plate)" stroke="var(--agent)" stroke-width="1"/><text x="326" y="170">CRM Writer</text>
+        <rect x="378" y="146" width="88" height="40" rx="5" fill="var(--plate)" stroke="var(--agent)" stroke-width="1"/><text x="422" y="170">Follow-up</text>
+        <rect x="474" y="146" width="88" height="40" rx="5" fill="var(--plate)" stroke="var(--agent)" stroke-width="1"/><text x="518" y="170">Manager</text>
+      </g>
+      <text x="286" y="216" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.7">thick border = uses an LLM; the rest is plain Python</text>
+      <text x="286" y="233" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.7">agents hand one task to each other: lead → call → outcome</text>
+      <rect x="270" y="262" width="400" height="78" rx="7" fill="var(--plate)" stroke="var(--agent)" stroke-width="1"/>
+      <text x="286" y="284" font-family="var(--mono)" font-size="11" font-weight="500" fill="currentColor">orchestrator interface</text>
+      <line x1="470" y1="294" x2="470" y2="330" stroke="var(--rule)" stroke-width="1.5"/>
+      <text x="370" y="310" text-anchor="middle" font-family="var(--display)" font-size="12" font-weight="600" fill="currentColor">Local</text>
+      <text x="370" y="327" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="currentColor" fill-opacity="0.65">in-process queue + scheduler</text>
+      <text x="570" y="310" text-anchor="middle" font-family="var(--display)" font-size="12" font-weight="600" fill="currentColor">Paperclip</text>
+      <text x="570" y="327" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="currentColor" fill-opacity="0.65">issues · approval cards</text>
+      <g font-family="var(--display)" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">
+        <rect x="270" y="356" width="128" height="84" rx="7" fill="var(--plate)" stroke="var(--agent)" stroke-width="1"/><text x="334" y="378">Store</text>
+        <rect x="406" y="356" width="128" height="84" rx="7" fill="var(--plate)" stroke="var(--agent)" stroke-width="1"/><text x="470" y="378">Rules</text>
+        <rect x="542" y="356" width="128" height="84" rx="7" fill="var(--plate)" stroke="var(--agent)" stroke-width="1"/><text x="606" y="378">Config (YAML)</text>
+      </g>
+      <g font-family="var(--mono)" font-size="10" fill="currentColor" fill-opacity="0.7" text-anchor="middle">
+        <text x="334" y="397">SQLite / Postgres</text><text x="334" y="412">calls · follow-ups</text><text x="334" y="427">DNC · claims · costs</text>
+        <text x="470" y="397">call window, consent</text><text x="470" y="412">attempt limits</text><text x="470" y="427">follow-up timing</text>
+        <text x="606" y="397">language · voice</text><text x="606" y="412">CRM field map</text><text x="606" y="427">company FAQs</text>
+      </g>
+      <rect x="270" y="456" width="400" height="66" rx="7" fill="var(--plate)" stroke="var(--agent)" stroke-width="1"/>
+      <text x="470" y="480" text-anchor="middle" font-family="var(--display)" font-size="12" font-weight="600" fill="currentColor">Ops pages &amp; API</text>
+      <text x="470" y="499" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.7">dashboard · approvals · mock CRM · softphone</text>
+      <text x="470" y="514" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.7">/agents/{name}/wake · /twilio/*</text>
+
+      <!-- column C: voice -->
+      <rect x="740" y="40" width="240" height="250" rx="10" fill="var(--voice-soft)" stroke="var(--voice)" stroke-width="1.5"/>
+      <text x="756" y="64" font-family="var(--display)" font-size="13" font-weight="700" fill="var(--voice)">Voice runtime · Pipecat</text>
+      <g font-family="var(--mono)" font-size="11" fill="currentColor">
+        <text x="760" y="96">Silero VAD (turn-taking)</text>
+        <text x="760" y="124">Deepgram STT · nova-3</text>
+        <text x="760" y="152">LLM · gpt-4o-mini</text>
+        <text x="760" y="168" font-size="10" fill-opacity="0.65">via OpenRouter</text>
+        <text x="760" y="196">Deepgram TTS · Aura</text>
+        <text x="760" y="224">call tools: FAQs, site visit,</text>
+        <text x="760" y="240">human callback, do-not-call</text>
+        <text x="760" y="270" font-size="10" fill-opacity="0.65">same prompt + tools in text mode</text>
+      </g>
+      <rect x="740" y="320" width="240" height="110" rx="10" fill="var(--plate)" stroke="var(--voice)" stroke-width="1.5"/>
+      <text x="756" y="344" font-family="var(--mono)" font-size="11" font-weight="500" fill="currentColor">call transports</text>
+      <g font-family="var(--mono)" font-size="11" fill="currentColor" fill-opacity="0.8">
+        <text x="760" y="368">simulated (text, $0)</text>
+        <text x="760" y="390">browser softphone (WebRTC)</text>
+        <text x="760" y="412">Twilio phone (allow-list)</text>
+      </g>
+      <rect x="740" y="460" width="240" height="70" rx="10" fill="var(--ext-soft)" stroke="var(--ext)" stroke-dasharray="5 4" stroke-width="1.5"/>
+      <text x="860" y="490" text-anchor="middle" font-family="var(--display)" font-size="13" font-weight="600" fill="currentColor">The lead</text>
+      <text x="860" y="509" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.65">phone or browser tester</text>
+
+      <!-- arrows -->
+      <g stroke="currentColor" stroke-width="1.5" fill="none">
+        <line x1="110" y1="102" x2="110" y2="146" marker-end="url(#m1)"/>
+        <path d="M202,190 H232 V112 H266" marker-end="url(#m1)" marker-start="url(#m1)"/>
+        <path d="M202,370 H232 V300 H266" marker-end="url(#m1)" marker-start="url(#m1)"/>
+        <line x1="202" y1="490" x2="266" y2="490" marker-end="url(#m1)" marker-start="url(#m1)"/>
+        <path d="M518,90 V84 H736" marker-end="url(#m1)"/>
+        <line x1="736" y1="230" x2="674" y2="230" marker-end="url(#m1)"/>
+        <line x1="860" y1="292" x2="860" y2="316" marker-end="url(#m1)" marker-start="url(#m1)"/>
+        <line x1="860" y1="432" x2="860" y2="456" marker-end="url(#m1)" marker-start="url(#m1)"/>
+      </g>
+      <g font-family="var(--mono)" font-size="10" fill="currentColor">
+        <text x="118" y="128">dumped in</text>
+        <text x="247" y="186" fill-opacity="0.8" transform="rotate(-90 247 186)">read leads · write status</text>
+        <text x="247" y="368" fill-opacity="0.8" transform="rotate(-90 247 368)">wake · API</text>
+        <text x="206" y="482" fill-opacity="0.8">approve</text>
+        <text x="600" y="78" fill-opacity="0.8">start call</text>
+        <text x="715" y="224" fill-opacity="0.8" text-anchor="middle">results</text>
+        <text x="868" y="308" fill-opacity="0.8">audio</text>
+        <text x="868" y="448" fill-opacity="0.8">audio</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Everything lives in one Python service. The CRM, the orchestrator, the call transport and the speech providers each sit behind an interface, so any of them can be swapped through config without touching the agents.</figcaption>
+  </div>
+</section>
+
+<section id="journey">
+  <h2>Lead journey</h2>
+  <div class="plate">
+    <div class="scroll">
+    <svg class="w-flow" viewBox="0 0 1100 330" role="img" aria-label="Lead journey: a new CRM lead goes to Lead Intake, then Compliance Guard, then your approval, then the Voice Caller, Post-call Analyst and CRM Writer. Do-not-call and not-interested outcomes wait for your approval. The Follow-up Scheduler sends due follow-ups back to Compliance as a new attempt. Compliance defers calls outside the window and blocks leads without consent or on the do-not-call list.">
+      <defs>
+        <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+      </defs>
+      <g font-family="var(--display)" font-size="11.5" font-weight="600" text-anchor="middle" fill="currentColor">
+        <rect x="5" y="130" width="90" height="56" rx="6" fill="var(--ext-soft)" stroke="var(--ext)" stroke-width="1.5"/><text x="50" y="154">New lead</text>
+        <rect x="130" y="130" width="90" height="56" rx="6" fill="var(--agent-soft)" stroke="var(--agent)" stroke-width="1.5"/><text x="175" y="154">Lead Intake</text>
+        <rect x="255" y="130" width="90" height="56" rx="6" fill="var(--agent-soft)" stroke="var(--agent)" stroke-width="1.5"/><text x="300" y="154">Compliance</text>
+        <rect x="380" y="130" width="90" height="56" rx="6" fill="var(--human-soft)" stroke="var(--human)" stroke-width="1.5"/><text x="425" y="154">You approve</text>
+        <rect x="505" y="130" width="90" height="56" rx="6" fill="var(--voice-soft)" stroke="var(--voice)" stroke-width="1.5"/><text x="550" y="154">Voice Caller</text>
+        <rect x="630" y="130" width="90" height="56" rx="6" fill="var(--agent-soft)" stroke="var(--agent)" stroke-width="1.5"/><text x="675" y="154">Analyst</text>
+        <rect x="755" y="130" width="90" height="56" rx="6" fill="var(--agent-soft)" stroke="var(--agent)" stroke-width="1.5"/><text x="800" y="154">CRM Writer</text>
+        <rect x="880" y="130" width="90" height="56" rx="6" fill="var(--human-soft)" stroke="var(--human)" stroke-width="1.5" stroke-dasharray="5 3"/><text x="925" y="154">You approve</text>
+        <rect x="1005" y="130" width="90" height="56" rx="6" fill="var(--agent-soft)" stroke="var(--agent)" stroke-width="1.5"/><text x="1050" y="154">Follow-up</text>
+      </g>
+      <g font-family="var(--mono)" font-size="9.5" text-anchor="middle" fill="currentColor" fill-opacity="0.7">
+        <text x="50" y="172">in CRM</text>
+        <text x="175" y="172">every 5 min</text>
+        <text x="300" y="172">rules, no LLM</text>
+        <text x="425" y="172">the call</text>
+        <text x="550" y="172">live AI call</text>
+        <text x="675" y="172">summary</text>
+        <text x="800" y="172">status + note</text>
+        <text x="925" y="172">DNC / not int.</text>
+        <text x="1050" y="172">every 15 min</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" fill="none">
+        <line x1="97" y1="158" x2="126" y2="158" marker-end="url(#m2)"/>
+        <line x1="222" y1="158" x2="251" y2="158" marker-end="url(#m2)"/>
+        <line x1="347" y1="158" x2="376" y2="158" marker-end="url(#m2)"/>
+        <line x1="472" y1="158" x2="501" y2="158" marker-end="url(#m2)"/>
+        <line x1="597" y1="158" x2="626" y2="158" marker-end="url(#m2)"/>
+        <line x1="722" y1="158" x2="751" y2="158" marker-end="url(#m2)"/>
+        <line x1="847" y1="158" x2="876" y2="158" marker-end="url(#m2)"/>
+        <line x1="972" y1="158" x2="1001" y2="158" marker-end="url(#m2)"/>
+        <path d="M1050,128 V70 H300 V126" stroke-dasharray="6 4" marker-end="url(#m2)"/>
+        <line x1="290" y1="188" x2="232" y2="238" marker-end="url(#m2)"/>
+        <line x1="310" y1="188" x2="368" y2="238" marker-end="url(#m2)"/>
+      </g>
+      <text x="675" y="62" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="currentColor">follow-up due → new call attempt (retries: +4h, +24h, +72h)</text>
+      <g font-family="var(--display)" font-size="11.5" font-weight="600" fill="currentColor" text-anchor="middle">
+        <rect x="150" y="242" width="130" height="56" rx="6" fill="var(--plate)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"/><text x="215" y="265">Deferred</text>
+        <rect x="320" y="242" width="130" height="56" rx="6" fill="var(--plate)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"/><text x="385" y="265">Blocked</text>
+      </g>
+      <g font-family="var(--mono)" font-size="9.5" fill="currentColor" fill-opacity="0.7" text-anchor="middle">
+        <text x="215" y="283">night or too soon</text>
+        <text x="385" y="283">DNC · no consent</text>
+      </g>
+      <text x="560" y="300" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.7">→ each arrow: the agent hands the same task to the next one, with a comment</text>
+    </svg>
+    </div>
+    <figcaption>One task follows a lead through the team. The approval for each call can be switched off in <code>config/app.yaml</code> for auto-calling. The do-not-call approval stays on, because those changes are hard to undo.</figcaption>
+  </div>
+</section>
+
+<section id="call">
+  <h2>Inside a live call</h2>
+  <div class="plate">
+    <div class="scroll">
+    <svg class="w-pipe" viewBox="0 0 1000 260" role="img" aria-label="Live call pipeline: audio from the lead goes through voice activity detection and Deepgram speech-to-text, becomes the lead's turn, goes to the LLM, which can call tools such as lookup_info or book_site_visit, then Deepgram text-to-speech, and audio back to the lead. Tool calls and the transcript are recorded in the call session and passed to the analyst.">
+      <defs>
+        <marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+      </defs>
+      <g font-family="var(--display)" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor">
+        <rect x="15" y="40" width="140" height="62" rx="6" fill="var(--ext-soft)" stroke="var(--ext)" stroke-width="1.5"/><text x="85" y="66">Lead speaks</text>
+        <rect x="181" y="40" width="140" height="62" rx="6" fill="var(--voice-soft)" stroke="var(--voice)" stroke-width="1.5"/><text x="251" y="66">VAD + STT</text>
+        <rect x="347" y="40" width="140" height="62" rx="6" fill="var(--voice-soft)" stroke="var(--voice)" stroke-width="1.5"/><text x="417" y="66">Lead's turn</text>
+        <rect x="513" y="40" width="140" height="62" rx="6" fill="var(--voice-soft)" stroke="var(--voice)" stroke-width="2.5"/><text x="583" y="66">LLM</text>
+        <rect x="679" y="40" width="140" height="62" rx="6" fill="var(--voice-soft)" stroke="var(--voice)" stroke-width="1.5"/><text x="749" y="66">TTS</text>
+        <rect x="845" y="40" width="140" height="62" rx="6" fill="var(--ext-soft)" stroke="var(--ext)" stroke-width="1.5"/><text x="915" y="66">Lead hears</text>
+      </g>
+      <g font-family="var(--mono)" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.7">
+        <text x="85" y="86">audio in</text>
+        <text x="251" y="86">Silero · Deepgram</text>
+        <text x="417" y="86">text + context</text>
+        <text x="583" y="86">gpt-4o-mini</text>
+        <text x="749" y="86">Deepgram Aura</text>
+        <text x="915" y="86">audio out</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" fill="none">
+        <line x1="157" y1="71" x2="177" y2="71" marker-end="url(#m3)"/>
+        <line x1="323" y1="71" x2="343" y2="71" marker-end="url(#m3)"/>
+        <line x1="489" y1="71" x2="509" y2="71" marker-end="url(#m3)"/>
+        <line x1="655" y1="71" x2="675" y2="71" marker-end="url(#m3)"/>
+        <line x1="821" y1="71" x2="841" y2="71" marker-end="url(#m3)"/>
+        <line x1="583" y1="104" x2="583" y2="156" marker-end="url(#m3)" marker-start="url(#m3)"/>
+        <line x1="436" y1="194" x2="330" y2="194" marker-end="url(#m3)"/>
+      </g>
+      <text x="591" y="134" font-family="var(--mono)" font-size="10.5" fill="currentColor">function calls</text>
+      <rect x="440" y="160" width="286" height="70" rx="6" fill="var(--plate)" stroke="var(--voice)" stroke-width="1.5"/>
+      <text x="583" y="182" text-anchor="middle" font-family="var(--display)" font-size="12" font-weight="600" fill="currentColor">Call tools</text>
+      <text x="583" y="200" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="currentColor" fill-opacity="0.75">lookup_info · record_qualification · book_site_visit</text>
+      <text x="583" y="216" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="currentColor" fill-opacity="0.75">request_human_callback · mark_do_not_call · end_call</text>
+      <rect x="110" y="160" width="216" height="70" rx="6" fill="var(--agent-soft)" stroke="var(--agent)" stroke-width="1.5"/>
+      <text x="218" y="182" text-anchor="middle" font-family="var(--display)" font-size="12" font-weight="600" fill="currentColor">Call record</text>
+      <text x="218" y="200" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="currentColor" fill-opacity="0.75">transcript + tool events</text>
+      <text x="218" y="216" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="currentColor" fill-opacity="0.75">→ Post-call Analyst</text>
+      <text x="383" y="187" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="currentColor">recorded</text>
+    </svg>
+    </div>
+    <figcaption>The agent opens with a fixed line that says it is an AI assistant, then answers only from the company's FAQ file. Tool events beat the LLM's opinion: if the lead says "don't call me", the outcome is DO_NOT_CALL whatever the summary says.</figcaption>
+  </div>
+</section>
+
+<section id="states">
+  <h2>Lead statuses</h2>
+  <div class="plate">
+    <div class="scroll">
+    <svg class="w-state" viewBox="0 -4 1000 314" role="img" aria-label="Lead status flow: NEW becomes CALL_QUEUED, then CALLING, then one of eight outcomes. Interested, site visit, callback, no answer and busy schedule follow-ups that put the lead back in the queue. Not interested, do-not-call and wrong number end. Needs-human creates a task for a person.">
+      <defs>
+        <marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+      </defs>
+      <g font-family="var(--mono)" font-size="11.5" font-weight="500" text-anchor="middle" fill="currentColor">
+        <rect x="20" y="124" width="110" height="38" rx="19" fill="var(--ext-soft)" stroke="var(--ext)" stroke-width="1.5"/><text x="75" y="147">NEW</text>
+        <rect x="170" y="124" width="130" height="38" rx="19" fill="var(--agent-soft)" stroke="var(--agent)" stroke-width="1.5"/><text x="235" y="147">CALL_QUEUED</text>
+        <rect x="340" y="124" width="110" height="38" rx="19" fill="var(--voice-soft)" stroke="var(--voice)" stroke-width="1.5"/><text x="395" y="147">CALLING</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" fill="none">
+        <line x1="132" y1="143" x2="166" y2="143" marker-end="url(#m4)"/>
+        <line x1="302" y1="143" x2="336" y2="143" marker-end="url(#m4)"/>
+      </g>
+      <g stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" fill="none">
+        <path d="M452,143 C500,143 510,33 556,33"/><path d="M452,143 C500,143 510,65 556,65"/>
+        <path d="M452,143 C500,143 510,97 556,97"/><path d="M452,143 C500,143 510,129 556,129"/>
+        <path d="M452,143 C500,143 510,161 556,161"/><path d="M452,143 C500,143 510,193 556,193"/>
+        <path d="M452,143 C500,143 510,225 556,225"/><path d="M452,143 C500,143 510,257 556,257"/>
+      </g>
+      <g font-family="var(--mono)" font-size="11" fill="currentColor">
+        <rect x="556" y="20" width="200" height="26" rx="4" fill="var(--agent-soft)" stroke="var(--agent)"/><text x="568" y="37">INTERESTED</text>
+        <rect x="556" y="52" width="200" height="26" rx="4" fill="var(--agent-soft)" stroke="var(--agent)"/><text x="568" y="69">SITE_VISIT_REQUESTED</text>
+        <rect x="556" y="84" width="200" height="26" rx="4" fill="var(--agent-soft)" stroke="var(--agent)"/><text x="568" y="101">CALLBACK_REQUESTED</text>
+        <rect x="556" y="116" width="200" height="26" rx="4" fill="var(--agent-soft)" stroke="var(--agent)"/><text x="568" y="133">NO_ANSWER / BUSY</text>
+        <rect x="556" y="148" width="200" height="26" rx="4" fill="var(--plate)" stroke="currentColor" stroke-opacity="0.4"/><text x="568" y="165">NOT_INTERESTED</text>
+        <rect x="556" y="180" width="200" height="26" rx="4" fill="var(--human-soft)" stroke="var(--human)"/><text x="568" y="197">DO_NOT_CALL</text>
+        <rect x="556" y="212" width="200" height="26" rx="4" fill="var(--plate)" stroke="currentColor" stroke-opacity="0.4"/><text x="568" y="229">WRONG_NUMBER</text>
+        <rect x="556" y="244" width="200" height="26" rx="4" fill="var(--human-soft)" stroke="var(--human)"/><text x="568" y="261">NEEDS_HUMAN</text>
+      </g>
+      <g font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.75">
+        <text x="772" y="37">reminder call after 2 days</text>
+        <text x="772" y="69">confirm 1 day before visit</text>
+        <text x="772" y="101">call at the requested time</text>
+        <text x="772" y="133">retry +4h, +24h, +72h</text>
+        <text x="772" y="165">stop (you approve)</text>
+        <text x="772" y="197">stop · DNC list (you approve)</text>
+        <text x="772" y="229">stop</text>
+        <text x="772" y="261">task for a person</text>
+      </g>
+      <path d="M556,15 H235 V120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#m4)"/>
+      <text x="395" y="10" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor">follow-up due → queued again</text>
+      <text x="235" y="200" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.7">or BLOCKED_COMPLIANCE</text>
+      <text x="235" y="216" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.7">(consent, DNC, attempts)</text>
+    </svg>
+    </div>
+    <figcaption>These values are written to one CRM field (<code>ai_call_status</code>), so the sales team sees the AI's progress inside the CRM they already use. Follow-up timing comes from <code>config/followups.yaml</code>.</figcaption>
+  </div>
+</section>
+
+<section id="components">
+  <h2>Components</h2>
+  <div class="table">
+    <table>
+      <thead><tr><th>Component</th><th>Where</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td class="grp" colspan="3">Agents</td></tr>
+        <tr><td>Lead Intake</td><td><code>agents/intake.py</code></td><td>Finds new leads, normalises phones, stops duplicates, opens one call task per lead.</td></tr>
+        <tr><td>Compliance Guard</td><td><code>agents/compliance.py</code> · <code>rules.py</code></td><td>Calling window, consent, DNC, attempt limits, POC allow-list. Defers, blocks or asks you.</td></tr>
+        <tr><td>Voice Caller</td><td><code>agents/caller.py</code></td><td>Checks the budget cap, places one call per attempt, hands the finished call on.</td></tr>
+        <tr><td>Post-call Analyst</td><td><code>agents/analyst.py</code></td><td>Summary, outcome and qualification from the transcript. No LLM for missed calls.</td></tr>
+        <tr><td>CRM Writer</td><td><code>agents/crm_writer.py</code></td><td>Writes status, summary and note. Sensitive outcomes wait for your approval.</td></tr>
+        <tr><td>Follow-up Scheduler</td><td><code>agents/followup.py</code></td><td>Re-opens call tasks when follow-ups are due.</td></tr>
+        <tr><td>Sales Ops Manager</td><td><code>agents/manager.py</code></td><td>Daily digest of calls, outcomes and spend.</td></tr>
+        <tr><td class="grp" colspan="3">Interfaces (swappable)</td></tr>
+        <tr><td>CRM adapter</td><td><code>crm/hubspot.py</code> · <code>crm/mock.py</code></td><td>Five methods; adding a CRM means writing one adapter.</td></tr>
+        <tr><td>Orchestrator</td><td><code>orchestrator/local.py</code> · <code>paperclip.py</code></td><td>How agents hand work over: in-process, or as Paperclip issues.</td></tr>
+        <tr><td>Call launcher</td><td><code>launchers/simulated.py</code> · <code>browser.py</code> · <code>twilio.py</code></td><td>How a call reaches the lead. Every launcher re-checks the allow-list.</td></tr>
+        <tr><td>Speech providers</td><td><code>voice/providers.py</code></td><td>STT, TTS and LLM chosen by config; add Sarvam here for Indian languages.</td></tr>
+        <tr><td class="grp" colspan="3">Runtime</td></tr>
+        <tr><td>Voice pipeline</td><td><code>voice/pipeline.py</code></td><td>Pipecat pipeline for live calls.</td></tr>
+        <tr><td>Conversation</td><td><code>conversation/</code></td><td>System prompt, call tools, text-mode engine.</td></tr>
+        <tr><td>Store</td><td><code>store.py</code></td><td>Calls, follow-ups, DNC list, lead claims, costs, audit log.</td></tr>
+        <tr><td>Web app</td><td><code>app.py</code> · <code>runtime.py</code></td><td>Dashboard, approvals, mock CRM, softphone, wake endpoints, local scheduler.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="deploy">
+  <h2>Deployment</h2>
+  <div class="cols">
+    <div>
+      <h3>Local ($0)</h3>
+      <ul>
+        <li><code>uv run voiceops</code> on your PC, SQLite database</li>
+        <li>Local orchestrator, or Paperclip on port 3100</li>
+        <li>Simulated or browser-softphone calls: no phone network, so no TRAI exposure</li>
+        <li>116 offline tests, no keys needed</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Railway (Singapore)</h3>
+      <ul>
+        <li>One voiceops service from the Dockerfile, plus Postgres</li>
+        <li>Paperclip optional as a second service on private networking</li>
+        <li>Twilio needs the public https domain for its media stream</li>
+        <li>About $5–8 a month on the Hobby plan</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Production in India</h3>
+      <ul>
+        <li>A 140-series number with DLT from an Indian provider</li>
+        <li>Advance A2P declaration to the operator (TRAI, 2026)</li>
+        <li>Consent records, recording disclosure (DPDP Act)</li>
+        <li>Add a launcher for that provider next to Twilio</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  voiceops · Python 3.11 · FastAPI · Pipecat · Deepgram · OpenRouter · HubSpot · SQLite/Postgres · Paperclip (optional) · Railway
+</footer>
+</div>
