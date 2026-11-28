@@ -9,6 +9,8 @@ The board (you) is the CEO. The CTO is the most senior agent and delegates.
 from __future__ import annotations
 
 import argparse
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -19,6 +21,31 @@ COMPANY = "BuildRight Dev Team"
 GOAL = ("Build and maintain voiceops — the multi-agent AI outbound calling system for "
         "construction CRMs — cheaply, safely and with tests.")
 SONNET, HAIKU = "claude-sonnet-5-5", "claude-haiku-5-5"
+# Shared, clean Claude config for the agents: no plugins, skills or MCP connectors (lean runs,
+# no access to your Gmail/Drive), and a permission allow-list instead of skip-permissions.
+AGENT_CONFIG_DIR = str(Path(REPO) / "tools" / "claude-agents")
+SETTINGS_TEMPLATE = Path(REPO) / "deploy" / "claude-agents" / "settings.json"
+
+
+def claude_exe() -> str:
+    """Native claude.exe on Windows (npm shims confuse Paperclip's probes), else `claude`."""
+    found = shutil.which("claude")
+    if os.name == "nt" and found:
+        exe = Path(found).parent / "node_modules" / "@anthropic-ai" / "claude-code" / "bin" / "claude.exe"
+        if exe.exists():
+            return str(exe)
+    return "claude"
+
+
+def adapter_config(model: str, turns: int) -> dict:
+    return {"cwd": REPO, "model": model, "maxTurnsPerRun": turns, "timeoutSec": 1800,
+            "engine": "cli", "command": claude_exe(), "dangerouslySkipPermissions": False,
+            "env": {"CLAUDE_CONFIG_DIR": AGENT_CONFIG_DIR}}
+
+
+def prepare_config_dir() -> None:
+    Path(AGENT_CONFIG_DIR).mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(SETTINGS_TEMPLATE, Path(AGENT_CONFIG_DIR) / "settings.json")
 
 TEAM_RULES = f"""# Team rules (all roles)
 
@@ -95,14 +122,29 @@ Hand the issue back to the CTO when done."""),
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--paperclip", default="http://localhost:3100/api")
+    ap.add_argument("--update-company", help="existing dev company id: refresh agent adapter "
+                                              "config + settings instead of creating")
     args = ap.parse_args()
     c = httpx.Client(base_url=args.paperclip, timeout=30)
+    prepare_config_dir()
 
     def call(method: str, path: str, body=None):
         r = c.request(method, path, json=body)
         if r.status_code >= 400:
             sys.exit(f"{method} {path} failed: {r.status_code} {r.text[:400]}")
         return r.json() if r.content else {}
+
+    if args.update_company:
+        agents = call("GET", f"/companies/{args.update_company}/agents")
+        agents = agents if isinstance(agents, list) else agents.get("items", [])
+        for a in agents:
+            r = ROLES.get(a["name"])
+            if r:
+                call("PATCH", f"/agents/{a['id']}",
+                     {"adapterConfig": adapter_config(r["model"], r["turns"])})
+                print(f"updated {a['title']}")
+        print(login_hint())
+        return
 
     companies = call("GET", "/companies")
     companies = companies if isinstance(companies, list) else companies.get("items", [])
@@ -118,8 +160,7 @@ def main() -> None:
         body = {
             "name": key, "title": r["title"], "role": r["role"], "capabilities": r["caps"],
             "adapterType": "claude_local",
-            "adapterConfig": {"cwd": REPO, "model": r["model"], "maxTurnsPerRun": r["turns"],
-                              "timeoutSec": 1800},
+            "adapterConfig": adapter_config(r["model"], r["turns"]),
             # No timer heartbeats: wake only on assignment or a manual "Invoke".
             "runtimeConfig": {"heartbeat": {"enabled": False, "intervalSec": 0,
                                             "wakeOnAssignment": True, "wakeOnDemand": True,
@@ -132,8 +173,15 @@ def main() -> None:
         ids[key] = call("POST", f"/companies/{cid}/agents", body)["id"]
         print(f"agent {r['title']:<15} {r['model']:<18} max {r['turns']} turns/run  {ids[key]}")
 
+    print(login_hint())
     print("\nDone. Nothing has run yet. Open http://localhost:3100, pick the "
           f"'{COMPANY}' company, create an issue and assign it to the CTO.")
+
+
+def login_hint() -> str:
+    return ("\nOne-time login for the agents' clean config (PowerShell):\n"
+            f'  $env:CLAUDE_CONFIG_DIR = "{AGENT_CONFIG_DIR}"; claude\n'
+            "  then type /login, choose your Claude subscription, and /exit.")
 
 
 if __name__ == "__main__":
