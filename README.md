@@ -60,7 +60,7 @@ If port 8000 is taken, run voiceops with `PORT=8010` and pass `--voiceops-url ht
 
 ## Real CRM: HubSpot (free)
 
-1. Create a free HubSpot account or a developer test account. Add a **private app** with scopes `crm.objects.contacts.read/write` and `crm.schemas.contacts.read/write`. Put the token in `HUBSPOT_TOKEN`.
+1. Create a free HubSpot account or a developer test account. Create a **service key** (Development → Keys → Service Keys; it replaced private apps on 26 Oct 2026) with scopes `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.schemas.contacts.read` and `crm.schemas.contacts.write`. Put the key in `HUBSPOT_TOKEN`. **Use an account without real customers:** intake picks up every contact whose AI status is empty and writes to it.
 2. `uv run python scripts/seed_hubspot.py --schema --leads 3` creates the AI-calling properties and fictional test contacts.
 3. Set `VOICEOPS_CRM=hubspot` (or `adapter: hubspot` in [config/crm.yaml](config/crm.yaml)). Field names are mapped in `field_map`.
 
@@ -96,7 +96,7 @@ To change the language later, set `language` in `voice.yaml`. For Indian languag
 
 1. Push this repo to GitHub and create a Railway project from it in the **Singapore** region. [railway.toml](railway.toml) and the [Dockerfile](Dockerfile) build the `voiceops` service.
 2. Add Postgres: Railway's, or Neon's free tier to save about $1.50/month. Set `DATABASE_URL`.
-3. Set the variables from `.env.example`. `PUBLIC_BASE_URL` is the Railway domain.
+3. Set the variables from `.env.example`. `PUBLIC_BASE_URL` is the Railway domain. **`VOICEOPS_PASSWORD` is required:** without it, a hosted app serves only `/healthz`, which also reports `database` and `crm_ready`.
 4. **Paperclip on Railway (optional):** deploy it as a second service from the `paperclipai/paperclip` GitHub repo (its Dockerfile) in `authenticated` + `public` mode, using the same Postgres. Set `PAPERCLIP_HTTP_ADAPTER_PRIVATE_ENDPOINT_ALLOWLIST=http://voiceops.railway.internal:8000`, run the bootstrap with `--voiceops-url` set to that internal URL, and set `PAPERCLIP_API_URL` on voiceops. Paperclip's image is large (it bundles agent CLIs). If its memory pushes you past the Hobby plan's $5, run voiceops alone with `ORCHESTRATOR=local`: same agents, roughly $3–5/month.
 
 ## Costs (POC)
@@ -106,5 +106,5 @@ Deepgram is covered by the $200 credit. gpt-4o-mini costs about $0.001–0.003 p
 ## Tests
 
 ```bash
-uv run pytest            # 116 offline tests, no keys or network needed
+uv run pytest            # 126 offline tests, no keys or network needed
 ```

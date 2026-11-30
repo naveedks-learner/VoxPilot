@@ -18,7 +18,8 @@ def client():
 
 def test_healthz():
     c, _, _ = client()
-    assert c.get("/healthz").json() == {"ok": True, "orchestrator": "local", "crm": "mock"}
+    h = c.get("/healthz").json()
+    assert h["ok"] and h["orchestrator"] == "local" and h["crm"] == "mock"
 
 
 def test_dashboard_and_mock_crm_pages_render():

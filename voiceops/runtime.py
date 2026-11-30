@@ -27,6 +27,7 @@ class Runtime:
     ctx: AgentContext
     orchestrator_kind: str
     background: list[asyncio.Task] = field(default_factory=list)
+    crm_error: str | None = None
 
     @property
     def crm(self):
@@ -39,7 +40,19 @@ class Runtime:
     async def run_agent(self, agent: str, task=None) -> None:
         await dispatch(agent, task, self.ctx)
 
+    async def prepare_crm(self) -> None:
+        """Create any missing CRM fields. A CRM problem is reported, not fatal."""
+        try:
+            created = await self.crm.ensure_schema()
+            self.crm_error = None
+            if created:
+                log.info("created CRM fields: %s", ", ".join(created))
+        except Exception as e:
+            self.crm_error = f"{type(e).__name__}: {e}"
+            log.error("CRM is not ready: %s", self.crm_error)
+
     async def start(self) -> None:
+        await self.prepare_crm()
         if isinstance(self.orch, LocalOrchestrator):
             from .agents.recovery import recover_local
             n = await recover_local(self.ctx)

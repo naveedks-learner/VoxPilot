@@ -14,6 +14,7 @@ from fastapi.templating import Jinja2Templates
 from .agents import AGENTS, ROSTER
 from .config import AppConfig, load_config
 from .runtime import Runtime, build_runtime
+from .security import install as install_security
 
 log = logging.getLogger("voiceops")
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "web" / "templates"))
@@ -39,6 +40,7 @@ def create_app(cfg: AppConfig | None = None, database_url: str | None = None, ll
 
     app = FastAPI(title="voiceops", lifespan=lifespan)
     app.state.rt = rt
+    install_security(app)
 
     launcher = rt.ctx.launcher
     if hasattr(launcher, "register_routes"):
@@ -49,7 +51,8 @@ def create_app(cfg: AppConfig | None = None, database_url: str | None = None, ll
 
     @app.get("/healthz")
     async def healthz():
-        return {"ok": True, "orchestrator": rt.orchestrator_kind, "crm": cfg.crm.adapter}
+        return {"ok": True, "orchestrator": rt.orchestrator_kind, "crm": cfg.crm.adapter,
+                "crm_ready": rt.crm_error is None, "database": rt.store.engine.dialect.name}
 
     @app.get("/", response_class=HTMLResponse)
     async def dashboard(request: Request):

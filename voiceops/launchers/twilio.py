@@ -16,10 +16,14 @@ from datetime import datetime, timezone
 from xml.sax.saxutils import quoteattr
 
 import httpx
+# Module-level on purpose: FastAPI must resolve these annotations (local imports give 422s).
+from fastapi import HTTPException, Request, WebSocket
+from fastapi.responses import Response
 
 from ..config import AppConfig
 from ..conversation.tools import CallSession
 from ..models import CallRecord, Lead
+from ..security import valid_twilio_signature
 from .base import NotAllowed, OnFinished, guard_allowlist
 
 log = logging.getLogger(__name__)
@@ -136,16 +140,22 @@ class TwilioLauncher:
         await self._finish(live, "completed" if len(live.transcript) > 1 else "no_answer")
 
     def register_routes(self, app, rt) -> None:
-        from fastapi import Request, WebSocket
-        from fastapi.responses import Response
+        async def verified_form(request: Request):
+            form = await request.form()
+            params = [(k, str(v)) for k, v in form.multi_items()]
+            if not valid_twilio_signature(self.base + request.url.path, params,
+                                          request.headers.get("x-twilio-signature", ""), self.token):
+                raise HTTPException(403, "invalid Twilio signature")
+            return form
 
         @app.post("/twilio/twiml/{call_id}")
-        async def twiml(call_id: str):
+        async def twiml(call_id: str, request: Request):
+            await verified_form(request)
             return Response(self.twiml(call_id), media_type="application/xml")
 
         @app.post("/twilio/status/{call_id}")
         async def status(call_id: str, request: Request):
-            form = await request.form()
+            form = await verified_form(request)
             asyncio.create_task(self.on_status(call_id, str(form.get("CallStatus", ""))))
             return Response(status_code=204)
 

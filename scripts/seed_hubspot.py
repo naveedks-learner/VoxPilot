@@ -4,7 +4,7 @@
     uv run python scripts/seed_hubspot.py --leads 5           # also add 5 fictional test leads
     uv run python scripts/seed_hubspot.py --leads 1 --phone +9198XXXXXXXX   # a lead with YOUR number
 
-Needs HUBSPOT_TOKEN (private app token with crm.objects.contacts read/write and
+Needs HUBSPOT_TOKEN (a HubSpot service key with crm.objects.contacts read/write and
 crm.schemas.contacts read/write scopes) in the environment or .env.
 """
 from __future__ import annotations

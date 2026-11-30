@@ -10,6 +10,10 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+# Module-level on purpose: FastAPI must resolve these annotations (local imports give 422s).
+from fastapi import HTTPException, Request
+from fastapi.responses import HTMLResponse
+
 from ..config import AppConfig
 from ..conversation.tools import CallSession
 from ..models import CallRecord, Lead
@@ -116,9 +120,6 @@ class BrowserLauncher:
 
     # ---- HTTP routes (mounted by the app)
     def register_routes(self, app, rt) -> None:
-        from fastapi import HTTPException, Request
-        from fastapi.responses import HTMLResponse
-
         page = (Path(__file__).resolve().parent.parent / "web" / "softphone.html").read_text(
             encoding="utf-8")
 

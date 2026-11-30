@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block body %}
+{% if rt.crm_error %}<div class="card"><span class="pill blocked">CRM not ready</span> {{ rt.crm_error }}</div>{% endif %}
 <div class="grid">
   <div class="card stat"><span class="mute">Pending approvals</span><b>{{ reviews|length }}</b></div>
   <div class="card stat"><span class="mute">Recent calls</span><b>{{ calls|length }}</b></div>
